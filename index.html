@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一页简历</title>
+<style>
+  :root{ --f:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{font-family:var(--f);background:#e9ebef;color:#111;display:flex;flex-direction:column;overflow:hidden;}
+  .topbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#111;color:#fff;flex-wrap:wrap;flex:0 0 auto;}
+  .topbar h1{font-size:15px;margin-right:auto;letter-spacing:1px;}
+  .topbar .fitbadge{font-size:11.5px;color:#9fb0c0;margin-right:10px;white-space:nowrap;}
+  .topbar button{font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer;border-radius:7px;padding:7px 13px;border:1px solid #fff;background:#fff;color:#111;}
+  .topbar button.dark{background:#000;color:#fff;border-color:#555;}
+  .app{flex:1;display:flex;min-height:0;}
+  .editor{width:430px;flex:0 0 auto;overflow-y:auto;padding:14px;background:#f4f5f7;}
+  .splitter{flex:0 0 7px;cursor:col-resize;background:#d5d8de;position:relative;touch-action:none;}
+  .splitter:hover,.splitter.dragging{background:#111;}
+  .splitter::after{content:"";position:absolute;top:50%;left:2px;width:3px;height:38px;margin-top:-19px;border-radius:2px;background:#8d939c;}
+  .splitter:hover::after,.splitter.dragging::after{background:#fff;}
+  .preview{flex:1;min-width:0;overflow-y:auto;padding:22px;background:#e9ebef;}
+  .card{background:#fff;border:1px solid #d5d8de;border-radius:10px;padding:12px;margin-bottom:12px;}
+  .card h3{font-size:13px;color:#666;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .card h3 .tag{font-size:11px;color:#888;font-weight:400;}
+  .card label{display:block;font-size:12px;color:#555;margin:7px 0 3px;}
+  .card input[type=text],.card textarea,.card select{width:100%;font-family:var(--f);font-size:13px;border:1px solid #c9cdd4;border-radius:6px;padding:7px 9px;background:#fff;color:#111;}
+  .card textarea{min-height:150px;resize:vertical;line-height:1.6;}
+  .card input:focus,.card textarea:focus,.card select:focus{outline:2px solid #111;}
+  .rowbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .rowbtns button{font-family:var(--f);font-size:12px;cursor:pointer;border-radius:6px;padding:5px 10px;border:1px solid #c9cdd4;background:#fff;}
+  .rowbtns button.danger{color:#b00;border-color:#e2a3a3;}
+  .addbtn{width:100%;font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;padding:11px;border:2px dashed #999;background:#fff;color:#333;}
+  .hint{font-size:12px;color:#555;background:#fff;border:1px dashed #bbb;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.85;}
+  .hint code{background:#eee;border-radius:4px;padding:0 5px;font-family:var(--f);}
+  .thumb{width:54px;height:68px;object-fit:cover;border:1px solid #999;border-radius:4px;vertical-align:middle;margin-right:8px;}
+  .linewrap{display:flex;gap:6px;align-items:center;}
+  .linewrap input{flex:1;min-width:0;}
+  .linewrap .delrow{flex:0 0 auto;font-family:var(--f);font-size:12px;line-height:1;padding:8px 9px;border:1px solid #e2a3a3;color:#b00;background:#fff;border-radius:6px;cursor:pointer;}
+  .addrow{width:100%;font-family:var(--f);font-size:12px;font-weight:700;padding:7px;margin-top:8px;border:1px dashed #9aa0a8;border-radius:7px;background:#fff;cursor:pointer;}
+  .stage{margin:0 auto;}
+  #zoomer{transform-origin:top left;width:210mm;}
+  /* 小区块 */
+  .blocks{margin-top:8px;}
+  .subcard{border:1px solid #dde0e5;border-radius:8px;padding:9px;margin-bottom:9px;background:#fbfcfd;}
+  .subhead{display:flex;align-items:center;gap:6px;font-size:12px;color:#555;margin-bottom:6px;}
+  .subhead .sp{margin-left:auto;}
+  .subhead .pv{font-size:11px;color:#999;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .subhead button{font-family:var(--f);font-size:11px;padding:2px 8px;border-radius:5px;border:1px solid #c9cdd4;background:#fff;cursor:pointer;}
+  .subhead button.danger{color:#b00;border-color:#e2a3a3;}
+  .boldbar{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+  .boldbar button{font-family:var(--f);font-weight:800;font-size:12px;padding:3px 10px;border-radius:5px;border:1px solid #c9cdd4;background:#fff;cursor:pointer;}
+  .boldbar .tip{font-size:11px;color:#888;}
+  .subcard textarea{min-height:120px;}
+  .addblk{width:100%;font-family:var(--f);font-size:12px;font-weight:700;padding:7px;border:1px dashed #9aa0a8;border-radius:7px;background:#fff;cursor:pointer;margin-bottom:8px;}
+  /* 间距设置 */
+  .slider{width:100%;}
+  .sliderlabel{font-size:12px;color:#555;margin:6px 0 2px;display:flex;justify-content:space-between;}
+  .sliderlabel b{color:#111;}
+  @media (max-width:820px){ .editor{width:320px !important;} .preview{padding:12px;} }
+  @page{size:A4;margin:0;}
+  @media print{
+    body{display:block;background:#fff;overflow:visible;padding:0;}
+    .topbar,.editor,.splitter,.banner,.toast,.modal{display:none !important;}
+    .app{display:block;}
+    .preview{overflow:visible;padding:0;background:#fff;}
+    .stage{max-width:none;height:auto !important;margin:0 !important;}
+    #zoomer{transform:none !important;width:210mm !important;}
+    /* 打印时锁定成与屏幕一致的一页盒子：高度略小于 A4，避免舍入多出空白页 */
+    .page{width:210mm !important;height:296.5mm !important;overflow:hidden !important;
+      box-shadow:none !important;border-radius:0 !important;margin:0 !important;}
+    .page-inner{height:100% !important;}
+    .photo.empty{display:none !important;}
+  }
+  /* 环境提示条 / 浮层提示 / 弹窗 */
+  .banner{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:#fff4d6;border-bottom:1px solid #e8d08a;font-size:12.5px;color:#6b4e00;flex:0 0 auto;}
+  .banner.show{display:flex;}
+  .banner button{font-family:var(--f);font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;border:1px solid #c9a227;background:#fff;cursor:pointer;}
+  .toast{position:fixed;right:18px;bottom:18px;z-index:99;background:#111;color:#fff;font-size:12.5px;padding:11px 15px;border-radius:9px;max-width:420px;line-height:1.75;box-shadow:0 6px 24px rgba(0,0,0,.3);display:none;}
+  .toast.show{display:block;}
+  .toast a{color:#8fd0ff;cursor:pointer;text-decoration:underline;}
+  .modal{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal.show{display:flex;}
+  .modalbox{background:#fff;border-radius:12px;padding:14px;width:min(780px,96vw);max-height:88vh;display:flex;flex-direction:column;gap:9px;}
+  .modalbox h3{font-size:14px;color:#111;}
+  .modalbox .mh{font-size:12.5px;color:#555;line-height:1.8;white-space:pre-wrap;}
+  .modalbox textarea{flex:1;min-height:260px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:12px;line-height:1.5;border:1px solid #c9cdd4;border-radius:8px;padding:8px;resize:vertical;}
+</style>
+<style id="resumeCss">
+  :root{
+    --ink:#111;
+    --muted:#333;
+    --line:#222;
+    --bg:#e9ebef;
+    --paper:#fff;
+    --f:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body{
+    font-family:var(--f);color:var(--ink);background:var(--bg);
+    display:flex;flex-direction:column;align-items:center;
+    padding:18px 12px 40px;
+  }
+  .toolbar{
+    width:210mm;max-width:100%;display:flex;gap:10px;align-items:center;justify-content:flex-end;
+    margin-bottom:12px;
+  }
+  .toolbar .tip{font-size:12px;color:#555;margin-right:auto;}
+  .toolbar button{
+    font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;
+    background:#111;color:#fff;border:1px solid #111;border-radius:8px;padding:9px 18px;
+  }
+  .toolbar button.ghost{background:#fff;color:#111;}
+  .page{
+    width:210mm;max-width:100%;height:297mm;
+    background:var(--paper);color:var(--ink);
+    padding:13mm 15mm 13mm;
+    box-shadow:0 8px 30px rgba(0,0,0,.18);border-radius:4px;
+    overflow:hidden;position:relative;
+  }
+  .page-inner{height:100%;display:flex;flex-direction:column;}
+  .hero{text-align:center;margin-bottom:1mm;position:relative;}
+  .hero h1{font-size:18.2pt;font-weight:800;letter-spacing:.5px;line-height:1.25;}
+  .hero h1 .sep{font-weight:400;margin:0 8px;}
+  .hero h1 .job{font-size:14.5pt;}
+  .meta{margin-top:.8mm;font-size:8.6pt;line-height:1.45;color:var(--ink);}
+  .meta .sep{margin:0 6px;color:#666;}
+  .hero .photo{position:absolute;right:0;top:50%;transform:translateY(-50%);
+    width:24mm;height:32mm;object-fit:cover;border:.8pt solid #555;background:#fff;}
+  .photo.empty{display:flex;align-items:center;justify-content:center;
+    border:1px dashed #999;color:#999;font-size:8pt;line-height:1.7;text-align:center;background:#fafafa;}
+  h2.sec{
+    font-size:12.9pt;font-weight:800;line-height:1.3;
+    border-bottom:1.1pt solid var(--line);
+    padding-bottom:.8mm;margin:1.2mm 0 1.2mm;
+  }
+  h2.sec:first-of-type{margin-top:1.2mm;}
+  .org-head,.proj-head{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;}
+  .org-head .l,.proj-head .l{font-size:10.7pt;font-weight:800;}
+  .org-head .r,.proj-head .r{font-size:9.1pt;white-space:nowrap;color:var(--ink);}
+  .org-sub{font-size:9.1pt;margin:.3mm 0;}
+  .tagline{font-size:8.6pt;margin:.2mm 0 .5mm;color:var(--muted);}
+  .body{font-size:8.8pt;line-height:1.12;text-align:justify;}
+  .body p{margin:.1mm 0;}
+  .body .lbl{font-weight:800;}
+  /* 缩进体系：一档固定 0.5 字符（em），随字号等比缩放；首行缩进保持 2 字符 */
+  .indent1{margin-left:.5em;}
+  .indent2{margin-left:1em;}
+  .indent3{margin-left:1.5em;}
+  .indent4{margin-left:2em;}
+  /* 注意：必须压过 .body p / ul.tight 的 margin 简写，故用更高优先级重申 */
+  .body p.indent1,ul.tight.indent1{margin-left:.5em;}
+  .body p.indent2,ul.tight.indent2{margin-left:1em;}
+  .body p.indent3,ul.tight.indent3{margin-left:1.5em;}
+  .body p.indent4,ul.tight.indent4{margin-left:2em;}
+  .body p.ti{text-indent:2em;}
+  ul.tight{list-style:none;margin:.15mm 0;}
+  ul.tight li{margin:.2mm 0;padding-left:.5em;position:relative;}
+  ul.tight li::before{content:"";position:absolute;left:.15em;top:.62em;width:3px;height:3px;border-radius:50%;background:#111;}
+  ul.tight li.sub{margin-left:.5em;}
+  ul.tight li.sub2{margin-left:1em;}
+  img.pic{max-height:26mm;max-width:100%;vertical-align:middle;border:.6pt solid #888;background:#fff;}
+  figure.pics{display:flex;gap:3mm;margin:1.2mm 0 1mm 0;flex-wrap:wrap;}
+  figure.pics img{max-height:28mm;max-width:82mm;object-fit:contain;border:.6pt solid #888;background:#fff;}
+  figure.pics figcaption{font-size:7.5pt;color:#555;text-align:center;margin-top:.8mm;}
+  .edu-head{display:flex;justify-content:space-between;align-items:baseline;font-size:9.7pt;font-weight:700;gap:4mm;}
+  .edu-head .c{font-weight:800;}
+  .fit-note{margin-top:auto;padding-top:.5mm;font-size:7pt;color:#888;text-align:right;}
+  @page{size:A4;margin:0;}
+  @media print{
+    body{background:#fff;padding:0;display:block;}
+    .toolbar{display:none !important;}
+    .photo.empty{display:none !important;}
+    /* 锁定成与屏幕一致的一页盒子，避免打印时高度自动变多页 */
+    .page{width:210mm !important;height:296.5mm !important;overflow:hidden !important;
+      box-shadow:none !important;border-radius:0 !important;margin:0 !important;}
+    .page-inner{height:100% !important;}
+  }
+/* ===== 软件附加：两级区块间距 + 正文行间距 + 缩进长度（左侧可拖动调整） ===== */
+.secbody .blk + .blk{margin-top:var(--block-gap,0mm);}
+h2.sec{margin-top:var(--sec-gap,1.0mm);}
+h2.sec:first-of-type{margin-top:var(--sec-gap,1.0mm);}
+.body{line-height:var(--line-gap,1.12);}
+/* 证件照尺寸（等比 3:4，可在左侧拖动调整） */
+.hero .photo{width:var(--photo-w,24mm);height:var(--photo-h,32mm);}
+/* 缩进长度：一档 = --indent-step（默认 0.5 字），四档依次叠加 */
+.body p.indent1,ul.tight.indent1{margin-left:calc(var(--indent-step,0.5em) * 1);}
+.body p.indent2,ul.tight.indent2{margin-left:calc(var(--indent-step,0.5em) * 2);}
+.body p.indent3,ul.tight.indent3{margin-left:calc(var(--indent-step,0.5em) * 3);}
+.body p.indent4,ul.tight.indent4{margin-left:calc(var(--indent-step,0.5em) * 4);}
+ul.tight li{padding-left:var(--indent-step,0.5em);}
+ul.tight li::before{left:max(0em, calc(var(--indent-step,0.5em) - .35em));}
+ul.tight li.sub{margin-left:var(--indent-step,0.5em);}
+ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
+</style>
+<style id="spacingCss"></style>
+</head>
+<body>
+<div class="topbar">
+  <h1>一页简历</h1>
+  <span class="fitbadge" id="fitNote"></span>
+  <button onclick="exportPDF()">导出 PDF</button>
+  <button onclick="exportHTML()">导出 HTML</button>
+  <button class="dark" onclick="exportJSON()">备份数据</button>
+  <button class="dark" onclick="document.getElementById('importFile').click()">恢复数据</button>
+  <button class="dark" onclick="resetSample()">恢复示例</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+</div>
+<div class="banner" id="banner">
+  <span>⚠ 当前是在<b>预览窗口</b>里打开的，浏览器会拦截「打印」和「下载」。请直接用浏览器打开 <b>index.html</b> 文件，或点右边按钮：</span>
+  <button onclick="openInNewTab()">在新标签页打开</button>
+  <button onclick="hideBanner()">知道了</button>
+</div>
+<div class="app" id="app">
+  <aside class="editor" id="editor"></aside>
+  <div class="splitter" id="splitter" title="拖动可调整左右宽度，双击复位"></div>
+  <main class="preview" id="preview">
+    <div class="stage" id="stage">
+      <div id="zoomer">
+        <div class="page" id="page"><div class="page-inner" id="sheet"></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal">
+  <div class="modalbox">
+    <h3 id="modalTitle">提示</h3>
+    <div class="mh" id="modalHint"></div>
+    <textarea id="modalText" readonly spellcheck="false" style="display:none"></textarea>
+    <div class="rowbtns" style="margin-top:2px">
+      <button id="modalOk" onclick="modalOkClick()" style="display:none">确定</button>
+      <button id="modalSel" onclick="modalSelectAll()" style="display:none">全选</button>
+      <button id="modalCopy" onclick="modalCopy()" style="display:none">复制到剪贴板</button>
+      <button onclick="closeModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script id="autofitJs">
+function autoFit(manual){
+  var BASE_BODY = (typeof window !== 'undefined' && window.RESUME_BASE) ? window.RESUME_BASE : 8.8;
+  var BASES = [
+    ['.hero h1', 18.2], ['.hero h1 .job', 14.5], ['.meta', 8.6],
+    ['h2.sec', 12.9], ['.org-head .l,.proj-head .l', 10.7],
+    ['.org-head .r,.proj-head .r', 9.1], ['.org-sub', 9.1],
+    ['.tagline', 8.6], ['.edu-head', 9.7], ['.body', 8.8]
+  ];
+  function applySize(size){
+    var k = size / BASE_BODY;
+    BASES.forEach(function(pair){
+      document.querySelectorAll(pair[0]).forEach(function(el){
+        el.style.fontSize = (pair[1] * k).toFixed(2) + 'pt';
+      });
+    });
+  }
+  var page = document.getElementById('page');
+  var sheet = document.getElementById('sheet');
+  var note = document.getElementById('fitNote');
+  var size = BASE_BODY;
+  applySize(size);
+  /* 可用高度 = 页面高度 - 上下内边距（不是整页高度！），再留 1.5mm 余量防打印舍入 */
+  var cs = window.getComputedStyle(page);
+  var mmPx = 96 / 25.4;
+  var avail = page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 1.5 * mmPx;
+  var guard = 0;
+  var MIN_SIZE = 6.5;   /* 自适应能缩到的绝对下限，保证一定装进一页 */
+  while(sheet.scrollHeight > avail + 1 && size > MIN_SIZE && guard < 150){
+    size -= 0.1; guard++;
+    applySize(size);
+  }
+  if(note){ note.textContent = 'A4 单页 · 字号 ' + size.toFixed(1) + 'pt（' + (size / BASE_BODY * 100).toFixed(0) + '% 自适应）'; }
+  if(manual && size <= MIN_SIZE + 0.05){
+    var tn = document.getElementById('toast');
+    if(tn){
+      tn.innerHTML = '内容较多，已压缩到最小仍略超一页，可精简个别描述，或调小「正文行间距 / 缩进长度」后再导出。';
+      tn.classList.add('show');
+      setTimeout(function(){ tn.classList.remove('show'); }, 12000);
+    }
+  }
+}
+window.addEventListener('load', function(){ autoFit(false); });
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ autoFit(false); }); }
+window.addEventListener('beforeprint', function(){ autoFit(false); });
+</script>
+
+<script>
+/* ============ 纯渲染函数（规则与参考版 嵌软简历2026年-一页版.html 一致） ============ */
+var FIELD_RE = /^(描述|项目难点|难点|项目角色|角色|负责部分|技术关键词|关键词|项目成就|成就)(（[^）]*）|\([^)]*\))?\s*[:：]\s?/;
+var IMG_INLINE_RE = /!\[([^\]]*?)\]\(\s*([^)\s]+?)\s*\)/g;
+var ORG_RE = /公司|集团|科技/;
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+/* 行内：图片 + **加粗** */
+function rich(s){
+  s = String(s == null ? '' : s);
+  var out = '', last = 0, m;
+  IMG_INLINE_RE.lastIndex = 0;
+  while((m = IMG_INLINE_RE.exec(s))){
+    out += esc(s.slice(last, m.index));
+    out += '<img class="pic" src="' + m[2].replace(/"/g,'') + '" alt="' + esc(m[1]) + '">';
+    last = m.index + m[0].length;
+  }
+  out += esc(s.slice(last));
+  return out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+/* 页眉联系行：用 | 或 ｜ 分隔，输出单层 sep */
+function sepLine(s){
+  return String(s == null ? '' : s).split(/[|｜]/)
+    .map(function(x){ return esc(x.trim()); })
+    .join('<span class="sep">|</span>');
+}
+/* 行首缩进：Tab / 4 空格 / > 各算一级 */
+function indentOf(raw){
+  var s = String(raw).replace(/\t/g, '    '), d = 0;
+  while(true){
+    if(s.charAt(0) === '>'){ d++; s = s.slice(1).replace(/^ +/, ''); }
+    else if(s.indexOf('    ') === 0){ d++; s = s.slice(4); }
+    else break;
+  }
+  return { d: d, s: s.replace(/^ +/, '') };
+}
+function projHead(a, b){
+  var cls = ORG_RE.test(a) ? 'org-head' : 'proj-head';
+  return '<div class="' + cls + '"><span class="l">' + rich(a) + '</span><span class="r">' + rich(b) + '</span></div>';
+}
+/* 标题行：A || B（左标题右日期）/ A || B || C（教育行）/ 单独一行（加粗标题） */
+function renderHeadLine(s){
+  var parts = String(s == null ? '' : s).split('||').map(function(x){ return x.trim(); });
+  if(parts.length >= 3){
+    return '<div class="edu-head"><span>' + rich(parts[0]) + '</span><span class="c">' + rich(parts[1]) +
+           '</span><span>' + rich(parts.slice(2).join(' ')) + '</span></div>';
+  }
+  return projHead(parts[0], parts[1] || '');
+}
+/* 小区块正文渲染。style: 'proj'（项目经历式）| 'list'（纯列表式） */
+function renderBody(text, style){
+  var out = '', ulLevel = null, ulOpen = false, childMode = false;
+  function closeUl(){ if(ulOpen){ out += '</ul>\n'; ulOpen = false; ulLevel = null; } }
+  function openUl(level){
+    out += '<ul class="tight body' + (level ? ' indent' + level : '') + '">\n';
+    ulOpen = true; ulLevel = level;
+  }
+  String(text == null ? '' : text).split('\n').forEach(function(raw){
+    if(!raw.trim()){ closeUl(); return; }
+    var io = indentOf(raw), d = io.d, s = io.s;
+    if(!s){ closeUl(); return; }
+    /* 独占一行的插图 */
+    var solo = s.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if(solo){
+      closeUl(); childMode = false;
+      out += '<figure class="pics"><div><img src="' + solo[2].replace(/"/g,'') + '" alt="' + esc(solo[1]) + '">' +
+             '<figcaption>' + esc(solo[1]) + '</figcaption></div></figure>\n';
+      return;
+    }
+    /* A || B 左标题右日期；三段的走教育行 */
+    if(s.indexOf('||') >= 0){
+      closeUl(); childMode = false;
+      out += renderHeadLine(s) + '\n';
+      return;
+    }
+    /* 标签行 / 公司副标题行（"职位：xx"这类带短标签的行不算副标题，走普通段落） */
+    if(/^标签\s*[:：]/.test(s)){ closeUl(); childMode = false; out += '<div class="tagline">' + rich(s) + '</div>\n'; return; }
+    if(d === 0 && /工程师|技术部|部门/.test(s) && !/^[-*·\d]/.test(s) && !/^[^：:]{1,8}[：:]/.test(s)){
+      closeUl(); childMode = false; out += '<div class="org-sub">' + rich(s) + '</div>\n'; return;
+    }
+    /* 圆点条 */
+    var mb = s.match(/^[-*·]\s+(.*)$/);
+    if(mb){
+      var content = mb[1], lbl = '', isLabel = false, labelOnly = false;
+      if(style !== 'list' && d === 0){
+        var mk = content.match(FIELD_RE);
+        if(mk){
+          isLabel = true;
+          lbl = '<span class="lbl">' + esc(mk[0].trim()) + '</span>';
+          content = content.slice(mk[0].length);
+          if(!content.trim()){ labelOnly = true; }
+        }
+      }
+      var level;
+      if(style === 'list'){ level = (d === 0) ? 1 : Math.min(1 + d, 4); }
+      else if(d > 0){ level = Math.min(2 + d, 4); }
+      else if(isLabel){ level = 0; }
+      else if(childMode){ level = 2; }
+      else { level = 0; }
+      childMode = labelOnly;
+      if(style === 'list'){
+        if(!ulOpen || ulLevel !== 1){ closeUl(); openUl(1); }
+        var sub = d >= 2 ? ' class="sub2"' : (d === 1 ? ' class="sub"' : '');
+        out += '<li' + sub + '>' + rich(content) + '</li>\n';
+      }else{
+        if(!ulOpen || ulLevel !== level){ closeUl(); openUl(level); }
+        out += '<li>' + lbl + rich(content) + '</li>\n';
+      }
+      return;
+    }
+    /* 编号条 */
+    var mn = s.match(/^(\d+)\.\s*(.*)$/);
+    if(mn){
+      closeUl(); childMode = false;
+      out += '<p class="indent' + Math.min(2 + d, 4) + '">' + esc(mn[1]) + '. ' + rich(mn[2]) + '</p>\n';
+      return;
+    }
+    /* 普通段落：纯列表式（叙述型，如个人总结）首行缩进 2 字符；
+       项目经历式里的普通行（职位、工作成果这类）不缩进，与副标题左边界对齐 */
+    closeUl(); childMode = false;
+    var pcls = d ? ('indent' + Math.min(d, 4) + (style === 'list' ? ' ti' : ''))
+                 : (style === 'list' ? 'ti' : '');
+    out += '<p' + (pcls ? ' class="' + pcls + '"' : '') + '>' + rich(s) + '</p>\n';
+  });
+  closeUl();
+  return out;
+}
+function guessStyle(title, body){
+  var t = String(title || ''), b = String(body || '');
+  if(/技能|荣誉|证书|奖项|自我|总结|评价|兴趣/.test(t)){ return 'list'; }
+  if(/经历|项目|工作/.test(t)){ return 'proj'; }
+  if(b.indexOf('||') >= 0){ return 'proj'; }
+  return 'list';
+}
+function firstBody(sec){
+  if(sec.blocks && sec.blocks.length){ return sec.blocks[0].body || ''; }
+  return sec.body || '';
+}
+function sectionStyle(sec){
+  if(sec.style === 'proj' || sec.style === 'list'){ return sec.style; }
+  return guessStyle(sec.title, firstBody(sec));
+}
+function renderSheet(st){
+  var h = '<header class="hero">';
+  h += st.header.photo ? '<img class="photo" src="' + st.header.photo + '" alt="证件照">'
+                       : '<div class="photo empty">证件照</div>';
+  h += '<h1>' + esc(st.header.name) + '<span class="sep">|</span><span class="job">期望职位：' + esc(st.header.job) + '</span></h1>';
+  (st.header.lines || []).forEach(function(l){
+    if(String(l).trim()){ h += '<div class="meta">' + sepLine(l) + '</div>\n'; }
+  });
+  h += '</header>\n';
+  st.sections.forEach(function(sec){
+    var inner = '';
+    (sec.blocks || []).forEach(function(b){
+      var html = '';
+      if(b.title && String(b.title).trim()){
+        html += renderHeadLine(b.title) + '\n';
+      }
+      html += renderBody(b.body, sectionStyle(sec));
+      if(html.trim()){ inner += '<div class="body blk">\n' + html + '</div>\n'; }
+    });
+    h += '<h2 class="sec">' + esc(sec.title) + '</h2>\n<div class="secbody">\n' + inner + '</div>\n';
+  });
+  return h;
+}
+function uid(){ return 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4); }
+/* 把 textarea 里的选中文字用 ** ** 包起来（纯函数，便于测试） */
+function wrapBold(ta){
+  var v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+  if(s == null){ s = e = v.length; }
+  var sel = v.slice(s, e), rep = '**' + sel + '**';
+  ta.value = v.slice(0, s) + rep + v.slice(e);
+  if(ta.focus){ ta.focus(); }
+  if(sel){ ta.selectionStart = s; ta.selectionEnd = s + rep.length; }
+  else { ta.selectionStart = ta.selectionEnd = s + 2; }
+  return ta.value;
+}
+/* 旧数据（单 body）→ 两级区块：项目经历式按顶层 "A || B" 行切分 */
+function splitBlocks(body){
+  var lines = String(body == null ? '' : body).split('\n'), blocks = [], cur = [];
+  lines.forEach(function(ln){
+    if(/^[^\s].*\|\|/.test(ln) && cur.length){
+      blocks.push(cur.join('\n')); cur = [];
+    }
+    cur.push(ln);
+  });
+  if(cur.length){ blocks.push(cur.join('\n')); }
+  return blocks.length ? blocks : [''];
+}
+function newBlock(body, title){ return { id: uid(), title: title || '', body: body || '' }; }
+function migrate(st){
+  if(!st || typeof st !== 'object'){ return null; }
+  /* 页眉联系行：老数据 line1/line2 → 可增删的 lines 数组 */
+  if(!st.header){ st.header = { name: '', job: '', lines: ['', ''], photo: '' }; }
+  if(!st.header.lines || !st.header.lines.length){
+    var ls = [];
+    if(st.header.line1){ ls.push(st.header.line1); }
+    if(st.header.line2){ ls.push(st.header.line2); }
+    st.header.lines = ls.length ? ls : ['', ''];
+  }
+  delete st.header.line1;
+  delete st.header.line2;
+  if(!st.settings){ st.settings = { secGap: 1.0, blockGap: 0, lineGap: 1.12, indentStep: 0.5, baseFont: 8.8, photoW: 24 }; }
+  if(typeof st.settings.secGap !== 'number'){ st.settings.secGap = 1.0; }
+  if(typeof st.settings.blockGap !== 'number'){ st.settings.blockGap = 0; }
+  if(typeof st.settings.lineGap !== 'number'){ st.settings.lineGap = 1.12; }
+  if(typeof st.settings.indentStep !== 'number'){ st.settings.indentStep = 0.5; }
+  if(typeof st.settings.baseFont !== 'number'){ st.settings.baseFont = 8.8; }
+  if(typeof st.settings.photoW !== 'number'){ st.settings.photoW = 24; }
+  if(!st.sections || !st.sections.length){ return null; }
+  st.sections.forEach(function(sec){
+    if(!sec.id){ sec.id = uid(); }
+    if(!sec.blocks || !sec.blocks.length){
+      var sty = (sec.style === 'proj' || sec.style === 'list') ? sec.style : guessStyle(sec.title, sec.body);
+      var parts = (sty === 'proj') ? splitBlocks(sec.body) : [String(sec.body == null ? '' : sec.body)];
+      sec.blocks = parts.map(function(b){ return newBlock(b); });
+    }
+    sec.blocks.forEach(function(b){
+      if(!b.id){ b.id = uid(); }
+      if(typeof b.title !== 'string'){ b.title = ''; }
+      /* 旧数据：把正文首行的标题行（含 || 的那行）提到 title 字段 */
+      if(!b.title){
+        var lines = String(b.body == null ? '' : b.body).split('\n');
+        if(lines.length && /^[^\s].*\|\|/.test(lines[0])){
+          b.title = lines[0].trim();
+          b.body = lines.slice(1).join('\n').replace(/^\n+/, '');
+        }
+      }
+    });
+    delete sec.body;
+  });
+  return st;
+}
+
+/* ============ 数据 ============ */
+var LS_KEY = 'resume-builder-v3';
+var LS_SPLIT = 'resume-builder-split';
+var DEFAULTS = {
+  settings: { secGap: 1.0, blockGap: 0, lineGap: 1.12, indentStep: 0.5, baseFont: 8.8, photoW: 24 },
+  header: {
+    name: '张三', job: '嵌入式软件工程师',
+    lines: ['电话：13800000000 | 邮箱：zhangsan@example.com | 工作年限：3 年经验',
+            '出生年月：1998.01 | 政治面貌：群众 | 学历：本科 | 现居：某某市'],
+    photo: ''
+  },
+  sections: [
+    { id: 'w', title: '工作经历与项目经验', style: 'proj', blocks: [
+      { id: 'w1', title: '某某科技有限公司 || 2021年07月 - 2024年06月', body:
+'嵌入式软件工程师｜研发部（示例：这一行会自动排成副标题）\n' +
+'标签：示例标签一、示例标签二' },
+      { id: 'w2', title: '某某控制器项目 || 2022年03月 - 2023年05月', body:
+'- 描述：这里写项目背景与规模。这是一段示例文本，直接改掉即可。\n' +
+'- 项目难点：这里写难点，例如新平台、新标准、交付时间紧。\n' +
+'- 项目角色：主要开发人员\n' +
+'- 负责部分（示例）:\n' +
+'\t1. 第一条职责：顶格的编号会自动缩进一档。\n' +
+'\t2. 第二条职责：行首按 Tab 可以再深一级，用来写子条目：\n' +
+'\t\t- 子条目一（圆点 + 更深缩进）\n' +
+'\t\t- 子条目二\n' +
+'\t3. 第三条职责。\n' +
+'- 技术关键词：C、STM32、CAN、SPI、UART\n' +
+'- 项目成就：这里写成果，例如按期交付、上线后运行稳定。' },
+      { id: 'w3', title: '某某改造项目 || 2023年06月 - 2024年03月', body:
+'- 描述：这里写第二个项目的背景。\n' +
+'- 项目难点：这里写难点。\n' +
+'- 项目角色：开发人员\n' +
+'- 负责部分：把老代码重构、精简，去掉冗余逻辑。\n' +
+'- 技术关键词：RTOS、Modbus、RS485\n' +
+'- 项目成就：代码量下降、维护成本降低。' }
+    ] },
+    { id: 's', title: '专业技能与个人能力', style: 'list', blocks: [
+      { id: 's1', body:
+'- 熟悉 C 语言，具备良好的编码习惯（示例）。\n' +
+'- 熟悉 STM32 等 MCU 开发与常见外设驱动：CAN、SPI、I2C、UART（示例）。\n' +
+'- 熟悉实时操作系统（FreeRTOS / uCOS）与多任务编程（示例）。\n' +
+'- 能看懂硬件原理图，可独立完成硬件调试与测试（示例）。\n' +
+'- 熟悉 Git、Keil / IAR 等开发与协作工具（示例）。' }
+    ] },
+    { id: 'm', title: '个人总结', style: 'list', blocks: [
+      { id: 'm1', body:
+'这里写个人总结：例如自学能力、动手能力、协作方式、责任心等，建议 2~4 行，示例文本可直接替换。' }
+    ] },
+    { id: 'e', title: '教育经历', style: 'list', blocks: [
+      { id: 'e1', title: '2017.09 ~ 2021.06 || 某某大学 || 电子信息工程（本科）', body:
+'- 2020.09 ｜ 国家 ｜ 某某学科竞赛二等奖（示例）\n' +
+'- 2019.06 ｜ 校级 ｜ 某某奖学金（示例）\n' +
+'- 英语 CET4' }
+    ] }
+  ]
+};
+function load(){
+  try{
+    var s = localStorage.getItem(LS_KEY) || localStorage.getItem('resume-builder-v2');
+    return s ? migrate(JSON.parse(s)) : null;
+  }catch(e){ return null; }
+}
+var state = load() || migrate(JSON.parse(JSON.stringify(DEFAULTS)));
+var saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }, 400);
+}
+function findSec(id){
+  var r = null;
+  state.sections.forEach(function(s){ if(s.id === id){ r = s; } });
+  return r;
+}
+function findBlock(sec, id){
+  var r = null;
+  (sec.blocks || []).forEach(function(b){ if(b.id === id){ r = b; } });
+  return r;
+}
+
+/* ============ 界面 ============ */
+var IS_BROWSER = (typeof document !== 'undefined') && !!document.getElementById;
+function renderEditor(){
+  var ed = document.getElementById('editor'), h = '';
+  h += '<div class="hint"><b>填法说明</b>（和 md 一致）：空行=分段；<code>A || B</code>=左标题右日期；' +
+       '<code>标签：</code>开头=标签行；<code>- </code>=圆点条；<code>1. </code>=编号条；行首<code>Tab</code>=再深一级；' +
+       '<code>**加粗**</code>（选中后按 Ctrl+B）；<code>![图](地址)</code>=插图。</div>';
+  h += '<div class="card"><h3>版式间距</h3>';
+  h += '<div class="sliderlabel"><span>正文字号（整页等比缩放）</span><b id="vBaseFont">' + state.settings.baseFont.toFixed(1) + ' pt</b></div>';
+  h += '<input class="slider" type="range" min="7.5" max="14" step="0.1" data-set="baseFont" value="' + state.settings.baseFont + '">';
+  h += '<div class="sliderlabel"><span>大区块间距（标题之间）</span><b id="vSecGap">' + state.settings.secGap.toFixed(1) + ' mm</b></div>';
+  h += '<input class="slider" type="range" min="0" max="6" step="0.1" data-set="secGap" value="' + state.settings.secGap + '">';
+  h += '<div class="sliderlabel"><span>小区块间距（项目之间）</span><b id="vBlkGap">' + state.settings.blockGap.toFixed(1) + ' mm</b></div>';
+  h += '<input class="slider" type="range" min="0" max="6" step="0.1" data-set="blockGap" value="' + state.settings.blockGap + '">';
+  h += '<div class="sliderlabel"><span>正文行间距（普通文字行与行之间）</span><b id="vLineGap">' + state.settings.lineGap.toFixed(2) + ' 倍</b></div>';
+  h += '<input class="slider" type="range" min="1" max="2" step="0.01" data-set="lineGap" value="' + state.settings.lineGap + '">';
+  h += '<div class="sliderlabel"><span>缩进长度（每级缩进多少字）</span><b id="vIndentStep">' + state.settings.indentStep.toFixed(2) + ' 字</b></div>';
+  h += '<input class="slider" type="range" min="0.2" max="2" step="0.05" data-set="indentStep" value="' + state.settings.indentStep + '">';
+  h += '</div>';
+  h += '<div class="card"><h3>简历页眉</h3>';
+  h += '<label>姓名</label><input type="text" data-h="name" value="' + esc(state.header.name) + '">';
+  h += '<label>期望职位</label><input type="text" data-h="job" value="' + esc(state.header.job) + '">';
+  (state.header.lines || []).forEach(function(l, i){
+    h += '<label>行 ' + (i + 1) + '（用 | 分隔）</label>' +
+         '<div class="linewrap"><input type="text" data-hl="' + i + '" value="' + esc(l) + '">' +
+         '<button class="delrow" data-delline="' + i + '" title="删除这一行">✕</button></div>';
+  });
+  h += '<button class="addrow" data-addline="1">＋ 添加一行</button>';
+  h += '<label>证件照</label><div>' + (state.header.photo ? '<img class="thumb" src="' + state.header.photo + '">' : '') +
+       '<input type="file" id="photoFile" accept="image/*" style="font-size:12px"> ' +
+       (state.header.photo ? '<button onclick="clearPhoto()" style="font-size:12px">移除</button>' : '') + '</div>';
+  h += '<div class="sliderlabel"><span>证件照大小（等比 3:4）</span><b id="vPhotoW">' +
+       state.settings.photoW.toFixed(1) + ' × ' + (state.settings.photoW * 4 / 3).toFixed(1) + ' mm</b></div>';
+  h += '<input class="slider" type="range" min="16" max="30" step="0.5" data-set="photoW" value="' + state.settings.photoW + '">';
+  h += '</div>';
+  state.sections.forEach(function(sec, idx){
+    var sty = sectionStyle(sec);
+    h += '<div class="card" data-sid="' + sec.id + '"><h3>大区块 ' + (idx + 1) + '<span class="tag">当前：' +
+         (sty === 'proj' ? '项目经历式' : '纯列表式') + ' · ' + (sec.blocks || []).length + ' 个小区块</span></h3>';
+    h += '<label>区块名字</label><input type="text" data-t="1" value="' + esc(sec.title) + '">';
+    h += '<label>排版样式</label><select data-s="1">' +
+         '<option value="auto"' + (sec.style && sec.style !== 'auto' ? '' : ' selected') + '>自动识别</option>' +
+         '<option value="proj"' + (sec.style === 'proj' ? ' selected' : '') + '>项目经历式（标题日期左右栏 + 编号缩进）</option>' +
+         '<option value="list"' + (sec.style === 'list' ? ' selected' : '') + '>纯列表式（圆点整段缩进一档）</option>' +
+         '</select>';
+    h += '<label>小区块（公司 / 项目 / 条目，可增删与排序）</label><div class="blocks">';
+    (sec.blocks || []).forEach(function(b, bi){
+      var preview = (b.title && b.title.trim()) ? b.title.trim() : String(b.body || '').split('\n')[0] || '';
+      if(preview.length > 22){ preview = preview.slice(0, 22) + '…'; }
+      h += '<div class="subcard" data-bid="' + b.id + '">' +
+           '<div class="subhead">小区块 ' + (bi + 1) +
+           (preview ? '<span class="pv">' + esc(preview) + '</span>' : '') +
+           '<span class="sp"></span>' +
+           '<button data-mvb="-1">↑</button><button data-mvb="1">↓</button>' +
+           '<button class="danger" data-delb="1">删除</button></div>' +
+           '<label style="margin-top:0">标题行（可留空，格式与正文不同、自动加粗）</label>' +
+           '<input type="text" data-bt="1" value="' + esc(b.title || '') +
+           '" placeholder="如：xxxxxx">' +
+           '<label>正文内容</label>' +
+           '<div class="boldbar"><button data-bold="1" title="把选中的文字加粗（也可按 Ctrl+B）">B 加粗</button>' +
+           '<span class="tip">选中文字后点它，或按 Ctrl+B</span></div>' +
+           '<textarea data-b="1">' + esc(b.body) + '</textarea></div>';
+    });
+    h += '</div>';
+    h += '<button class="addblk" data-addblk="1">＋ 添加小区块</button>';
+    h += '<div class="rowbtns"><button data-mv="-1">↑ 上移大区块</button><button data-mv="1">↓ 下移大区块</button>' +
+         '<button class="danger" data-del="1">删除本大区块</button></div></div>';
+  });
+  h += '<button class="addbtn" id="addSec">＋ 添加大区块</button>';
+  ed.innerHTML = h;
+  var pf = document.getElementById('photoFile');
+  if(pf){ pf.addEventListener('change', onPhoto); }
+  var add = document.getElementById('addSec');
+  if(add){ add.addEventListener('click', function(){
+    var ns = { id: uid(), title: '新区块', style: 'auto', blocks: [newBlock('')] };
+    state.sections.push(ns);
+    save(); renderAll('#editor .card[data-sid="' + ns.id + '"] textarea');
+  }); }
+}
+function onPhoto(ev){
+  var f = ev.target.files[0];
+  if(!f){ return; }
+  var img = new Image();
+  img.onload = function(){
+    var max = 360, k = Math.min(1, max / img.width);
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * k);
+    cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    state.header.photo = cv.toDataURL('image/jpeg', 0.85);
+    URL.revokeObjectURL(img.src);
+    save(); renderAll();
+  };
+  img.src = URL.createObjectURL(f);
+}
+function clearPhoto(){ state.header.photo = ''; save(); renderAll(); }
+function applySpacing(){
+  var el = document.getElementById('spacingCss');
+  if(el){
+    var pw = state.settings.photoW || 24;
+    el.textContent = ':root{--sec-gap:' + state.settings.secGap + 'mm;--block-gap:' +
+      state.settings.blockGap + 'mm;--line-gap:' + state.settings.lineGap + ';--indent-step:' +
+      state.settings.indentStep + 'em;--photo-w:' + pw + 'mm;--photo-h:' + (pw * 4 / 3).toFixed(2) + 'mm;}';
+  }
+}
+function renderPreview(){
+  applySpacing();
+  window.RESUME_BASE = state.settings.baseFont;
+  document.getElementById('sheet').innerHTML = renderSheet(state);
+  autoFit(false);
+  fitZoom();
+}
+function fitZoom(){
+  var st = document.getElementById('stage'), pg = document.getElementById('page'), zm = document.getElementById('zoomer');
+  if(!st || !pg || !zm){ return; }
+  var avail = document.getElementById('preview').clientWidth - 44;
+  var k = Math.min(1.25, avail / pg.offsetWidth);
+  if(!(k > 0)){ k = 1; }
+  zm.style.transform = 'scale(' + k + ')';
+  st.style.height = (pg.offsetHeight * k + 8) + 'px';
+}
+function renderAll(focusSel){
+  renderEditor();
+  renderPreview();
+  if(focusSel){
+    var t = document.querySelector(focusSel);
+    if(t){ t.scrollIntoView(false); t.focus(); }
+  }
+}
+/* 把 textarea 内容同步回数据并刷新预览 */
+function syncBlockFrom(ta){
+  var card = ta.closest('.card'), sub = ta.closest('.subcard');
+  if(!card || !sub){ return; }
+  var sec = findSec(card.dataset.sid);
+  var blk = sec && findBlock(sec, sub.dataset.bid);
+  if(blk){ blk.body = ta.value; }
+  save(); renderPreview();
+}
+/* 把标题行输入同步回数据 */
+function syncTitleFrom(inp){
+  var card = inp.closest('.card'), sub = inp.closest('.subcard');
+  if(!card || !sub){ return; }
+  var sec = findSec(card.dataset.sid);
+  var blk = sec && findBlock(sec, sub.dataset.bid);
+  if(blk){ blk.title = inp.value; }
+  save(); renderPreview();
+}
+
+/* ============ 事件 ============ */
+function boot(){
+  var ed = document.getElementById('editor');
+  ed.addEventListener('input', function(ev){
+    var t = ev.target, card = t.closest('.card');
+    if(t.dataset.set){
+      var key = t.dataset.set, val = parseFloat(t.value);
+      state.settings[key] = val;
+      var LABELS = { secGap: 'vSecGap', blockGap: 'vBlkGap', lineGap: 'vLineGap', indentStep: 'vIndentStep', baseFont: 'vBaseFont', photoW: 'vPhotoW' };
+      var UNITS = { secGap: 'mm', blockGap: 'mm', lineGap: '倍', indentStep: '字', baseFont: 'pt', photoW: 'mm' };
+      var DIGITS = { secGap: 1, blockGap: 1, lineGap: 2, indentStep: 2, baseFont: 1, photoW: 1 };
+      var lab = document.getElementById(LABELS[key]);
+      if(lab){
+        lab.textContent = (key === 'photoW')
+          ? val.toFixed(1) + ' × ' + (val * 4 / 3).toFixed(1) + ' mm'
+          : val.toFixed(DIGITS[key] || 1) + ' ' + (UNITS[key] || 'mm');
+      }
+      save(); renderPreview();
+      return;
+    }
+    if(t.dataset.h){ state.header[t.dataset.h] = t.value; }
+    else if('hl' in t.dataset){
+      var hi = parseInt(t.dataset.hl, 10);
+      if(state.header.lines && hi >= 0 && hi < state.header.lines.length){ state.header.lines[hi] = t.value; }
+    }
+    else if(card && card.dataset.sid){
+      var sec = findSec(card.dataset.sid);
+      if(!sec){ return; }
+      if(t.dataset.t){ sec.title = t.value; }
+      else if(t.dataset.b){
+        var sub = t.closest('.subcard');
+        var blk = sub && findBlock(sec, sub.dataset.bid);
+        if(blk){ blk.body = t.value; }
+      }else if(t.dataset.bt){
+        var sub2 = t.closest('.subcard');
+        var blk2 = sub2 && findBlock(sec, sub2.dataset.bid);
+        if(blk2){ blk2.title = t.value; }
+      }
+    }
+    save();
+    renderPreview();
+  });
+  ed.addEventListener('change', function(ev){
+    var t = ev.target;
+    if(t.dataset && t.dataset.s){
+      var card = t.closest('.card');
+      var sec = card && findSec(card.dataset.sid);
+      if(sec){ sec.style = t.value; save(); renderEditor(); renderPreview(); }
+    }
+  });
+  ed.addEventListener('click', function(ev){
+    var b = ev.target.closest('button');
+    if(!b){ return; }
+    var card = ev.target.closest('.card');
+    var sub = ev.target.closest('.subcard');
+    if(b.dataset.bold && sub){
+      var ta = sub.querySelector('textarea');
+      wrapBold(ta);
+      syncBlockFrom(ta);
+      return;
+    }
+    /* 页眉行的增删（不属于任何大区块） */
+    if(b.dataset.addline){
+      var ni = state.header.lines.length;
+      state.header.lines.push('');
+      save();
+      renderAll('input[data-hl="' + ni + '"]');
+      return;
+    }
+    if(b.dataset.delline){
+      var di = parseInt(b.dataset.delline, 10);
+      askConfirm('删除页眉的第 ' + (di + 1) + ' 行？', function(){
+        state.header.lines.splice(di, 1);
+        if(!state.header.lines.length){ state.header.lines.push(''); }
+        save(); renderAll();
+      });
+      return;
+    }
+    if(!card || !card.dataset.sid){ return; }
+    var sec = findSec(card.dataset.sid);
+    if(!sec){ return; }
+    var si = state.sections.indexOf(sec);
+    if(b.dataset.addblk){
+      sec.blocks.push(newBlock(''));
+      save();
+      renderAll('#editor .card[data-sid="' + sec.id + '"] .subcard:last-child textarea');
+      return;
+    }
+    if(b.dataset.delb && sub){
+      var bi = -1;
+      sec.blocks.forEach(function(x, i){ if(x.id === sub.dataset.bid){ bi = i; } });
+      if(bi >= 0){
+        askConfirm('删除这个小区块？', function(){
+          sec.blocks.splice(bi, 1);
+          if(!sec.blocks.length){ sec.blocks.push(newBlock('')); }
+          save(); renderAll();
+        });
+      }
+      return;
+    }
+    if(b.dataset.mvb && sub){
+      var mi = -1;
+      sec.blocks.forEach(function(x, i){ if(x.id === sub.dataset.bid){ mi = i; } });
+      var mj = mi + parseInt(b.dataset.mvb, 10);
+      if(mi >= 0 && mj >= 0 && mj < sec.blocks.length){
+        var tb = sec.blocks[mi]; sec.blocks[mi] = sec.blocks[mj]; sec.blocks[mj] = tb;
+        save(); renderAll();
+      }
+      return;
+    }
+    if(b.dataset.mv){
+      var j = si + parseInt(b.dataset.mv, 10);
+      if(j >= 0 && j < state.sections.length){
+        var ts = state.sections[si]; state.sections[si] = state.sections[j]; state.sections[j] = ts;
+        save(); renderAll();
+      }
+      return;
+    }
+    if(b.dataset.del){
+      askConfirm('确定删除「' + sec.title + '」这个整个大区块吗？', function(){
+        state.sections.splice(si, 1);
+        save(); renderAll();
+      });
+    }
+  });
+  ed.addEventListener('keydown', function(ev){
+    var t = ev.target;
+    if(t.tagName !== 'TEXTAREA'){ return; }
+    if(ev.key === 'Tab'){
+      ev.preventDefault();
+      var s = t.selectionStart, e = t.selectionEnd;
+      t.value = t.value.slice(0, s) + '\t' + t.value.slice(e);
+      t.selectionStart = t.selectionEnd = s + 1;
+      syncBlockFrom(t);
+      return;
+    }
+    if((ev.ctrlKey || ev.metaKey) && (ev.key === 'b' || ev.key === 'B')){
+      ev.preventDefault();
+      wrapBold(t);
+      syncBlockFrom(t);
+    }
+  });
+  /* 左右宽度可拖拽 */
+  var sp = document.getElementById('splitter');
+  var saved = null;
+  try{ saved = localStorage.getItem(LS_SPLIT); }catch(e){}
+  if(saved){ ed.style.width = Math.max(240, Math.min(900, parseInt(saved, 10))) + 'px'; }
+  var dragging = false;
+  function onMove(ev){
+    if(!dragging){ return; }
+    var x = ev.clientX - document.getElementById('app').getBoundingClientRect().left;
+    var w = Math.max(240, Math.min(window.innerWidth - 320, x));
+    ed.style.width = w + 'px';
+    fitZoom();
+  }
+  function stop(){
+    if(!dragging){ return; }
+    dragging = false;
+    sp.classList.remove('dragging');
+    document.body.style.userSelect = '';
+    try{ localStorage.setItem(LS_SPLIT, parseInt(ed.style.width, 10)); }catch(e){}
+    fitZoom();
+  }
+  sp.addEventListener('pointerdown', function(ev){
+    dragging = true;
+    sp.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    if(sp.setPointerCapture){ try{ sp.setPointerCapture(ev.pointerId); }catch(e){} }
+    ev.preventDefault();
+  });
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', stop);
+  window.addEventListener('pointercancel', stop);
+  sp.addEventListener('dblclick', function(){
+    ed.style.width = '430px';
+    try{ localStorage.setItem(LS_SPLIT, 430); }catch(e){}
+    fitZoom();
+  });
+  window.addEventListener('resize', function(){ fitZoom(); });
+  /* 预览窗口（iframe）里浏览器会拦打印与下载，给出提示条 */
+  if(inIframe()){
+    var bn = document.getElementById('banner');
+    if(bn){ bn.classList.add('show'); }
+  }
+  renderAll();
+}
+
+/* ============ 环境 / 提示 / 弹窗 ============ */
+function inIframe(){
+  try{ return window.self !== window.top; }catch(e){ return true; }
+}
+function toast(html, ms){
+  var el = document.getElementById('toast');
+  if(!el){ return; }
+  el.innerHTML = html;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove('show'); }, ms || 10000);
+}
+function hideBanner(){
+  var b = document.getElementById('banner');
+  if(b){ b.classList.remove('show'); }
+}
+function openInNewTab(){
+  var w = null;
+  try{ w = window.open(location.href, '_blank'); }catch(e){ w = null; }
+  if(!w){
+    toast('浏览器也拦截了新标签页。请手动打开：双击 <b>index.html</b> 文件，或把它拖进浏览器窗口。', 14000);
+  }
+}
+function showModal(title, hint, text, isConfirm){
+  var m = document.getElementById('modal');
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalHint').textContent = hint;
+  var ta = document.getElementById('modalText');
+  ta.value = text || '';
+  ta.style.display = isConfirm ? 'none' : '';
+  document.getElementById('modalOk').style.display = isConfirm ? '' : 'none';
+  document.getElementById('modalSel').style.display = isConfirm ? 'none' : '';
+  document.getElementById('modalCopy').style.display = isConfirm ? 'none' : '';
+  m.classList.add('show');
+  if(!isConfirm){ ta.focus(); ta.select(); }
+}
+function closeModal(){
+  var m = document.getElementById('modal');
+  if(m){ m.classList.remove('show'); }
+  modalYes = null;
+}
+var modalYes = null;
+function modalOkClick(){
+  var f = modalYes;
+  modalYes = null;
+  closeModal();
+  if(typeof f === 'function'){ f(); }
+}
+function modalSelectAll(){
+  var ta = document.getElementById('modalText');
+  ta.focus(); ta.select();
+}
+function modalCopy(){
+  var ta = document.getElementById('modalText');
+  ta.focus(); ta.select();
+  var done = false;
+  try{ done = document.execCommand('copy'); }catch(e){ done = false; }
+  if(!done && navigator.clipboard){
+    navigator.clipboard.writeText(ta.value).then(function(){
+      toast('已复制到剪贴板，粘贴到记事本保存即可。');
+    }, function(){
+      toast('自动复制失败：内容已全选，请按 Ctrl+C 复制。');
+    });
+    return;
+  }
+  toast(done ? '已复制到剪贴板，粘贴到记事本保存即可。' : '自动复制失败：内容已全选，请按 Ctrl+C 复制。');
+}
+function askConfirm(msg, onYes){
+  modalYes = onYes;
+  showModal('确认操作', msg, '', true);
+}
+
+/* ============ 导出 ============ */
+var lastExport = null;
+function download(filename, text, mime, label){
+  var ok = false;
+  try{
+    var url = URL.createObjectURL(new Blob([text], { type: mime }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      if(a.parentNode){ a.parentNode.removeChild(a); }
+      URL.revokeObjectURL(url);
+    }, 2000);
+    ok = true;
+  }catch(e){ ok = false; }
+  lastExport = { name: filename, text: text, mime: mime, label: label || filename };
+  toast((ok ? '已触发下载：<b>' + esc(filename) + '</b>' : '下载被浏览器拦截了。') +
+        '<br>如果没看到文件，<a onclick="manualSave()">点这里手动保存</a>（显示内容后复制，存成文件）。', 12000);
+}
+function manualSave(){
+  if(!lastExport){ toast('还没有可保存的内容，请先点一次「导出 HTML」或「备份数据」。'); return; }
+  showModal('手动保存：' + lastExport.label,
+    '第 1 步：点「全选」，再按 Ctrl+C（或点「复制到剪贴板」）。\n' +
+    '第 2 步：打开记事本，粘贴，另存为文件名 ' + lastExport.name + '（保存类型选「所有文件」，编码选 UTF-8）。',
+    lastExport.text, false);
+}
+function exportPDF(){
+  applySpacing();
+  autoFit(false);
+  if(inIframe()){
+    toast('预览窗口里浏览器一般不允许打印。<a onclick="openInNewTab()">在新标签页打开</a>后再点「导出 PDF」，就能正常打印/另存为 PDF 了。', 15000);
+  }
+  setTimeout(function(){
+    try{ window.print(); }catch(e){ toast('打印被拦截：请在新标签页打开后再试。'); }
+  }, 80);
+}
+function buildExportHTML(){
+  applySpacing();
+  var css = document.getElementById('resumeCss').textContent;
+  var sp = document.getElementById('spacingCss').textContent;
+  var js = document.getElementById('autofitJs').textContent;
+  return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' +
+    esc(state.header.name) + ' - ' + esc(state.header.job) + ' - 简历</title>\n<style>\n' +
+    '*{margin:0;padding:0;box-sizing:border-box;}\n' +
+    'html{-webkit-print-color-adjust:exact;print-color-adjust:exact;}\n' +
+    'body{font-family:var(--f);color:var(--ink);background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:18px 12px 40px;}\n' +
+    '.toolbar{width:210mm;max-width:100%;display:flex;gap:10px;justify-content:flex-end;margin-bottom:12px;}\n' +
+    '.toolbar button{font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;background:#111;color:#fff;border:1px solid #111;border-radius:8px;padding:9px 18px;}\n' +
+    css + '\n' + sp + '\n' +
+    '@page{size:A4;margin:0;}\n' +
+    '@media print{ body{background:#fff;padding:0;display:block;} .toolbar{display:none !important;} .photo.empty{display:none !important;} ' +
+    '.page{width:210mm !important;height:296.5mm !important;overflow:hidden !important;box-shadow:none !important;border-radius:0 !important;margin:0 !important;} ' +
+    '.page-inner{height:100% !important;} }\n' +
+    '</style>\n</head>\n<body>\n' +
+    '<div class="toolbar"><button onclick="window.print()">导出 PDF / 打印</button></div>\n' +
+    '<div class="page" id="page"><div class="page-inner" id="sheet">' +
+    document.getElementById('sheet').innerHTML +
+    '</div></div>\n<script>\nwindow.RESUME_BASE = ' + state.settings.baseFont + ';\n' + js + '\n<\/script>\n</body>\n</html>';
+}
+function exportHTML(){
+  autoFit(false);
+  download((state.header.name || '简历') + '-一页版.html',
+           buildExportHTML(), 'text/html;charset=utf-8', '简历 HTML');
+}
+function exportJSON(){
+  download('简历数据备份.json',
+           JSON.stringify(state, null, 2), 'application/json', '数据备份 JSON');
+}
+function importJSON(ev){
+  var f = ev.target.files[0];
+  if(!f){ return; }
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var obj = migrate(JSON.parse(r.result));
+      if(!obj){ throw new Error('bad'); }
+      state = obj; save(); renderAll();
+      toast('数据已恢复。');
+    }catch(e){ toast('这个 JSON 不是本软件备份的数据，恢复失败。'); }
+  };
+  r.readAsText(f);
+  ev.target.value = '';
+}
+function resetSample(){
+  askConfirm('确定用自带示例覆盖当前填写的内容吗？', function(){
+    state = migrate(JSON.parse(JSON.stringify(DEFAULTS)));
+    save(); renderAll();
+    toast('已恢复为自带示例。');
+  });
+}
+if(IS_BROWSER){ boot(); }
+</script>
+</body>
+</html>
