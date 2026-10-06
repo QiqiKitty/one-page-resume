@@ -34,6 +34,10 @@
   .addbtn{width:100%;font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;padding:11px;border:2px dashed #999;background:#fff;color:#333;}
   .hint{font-size:12px;color:#555;background:#fff;border:1px dashed #bbb;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.85;}
   .hint code{background:#eee;border-radius:4px;padding:0 5px;font-family:var(--f);}
+  .savednote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#1f4d2b;
+    background:#eaf7ee;border:1px solid #b6dfc3;border-radius:10px;padding:9px 12px;margin-bottom:12px;}
+  .savednote button{font-family:var(--f);font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;
+    border:1px solid #7cb98f;background:#fff;cursor:pointer;}
   .thumb{width:54px;height:68px;object-fit:cover;border:1px solid #999;border-radius:4px;vertical-align:middle;margin-right:8px;}
   .linewrap{display:flex;gap:6px;align-items:center;}
   .linewrap input{flex:1;min-width:0;}
@@ -584,6 +588,23 @@ function load(){
     return s ? migrate(JSON.parse(s)) : null;
   }catch(e){ return null; }
 }
+/* 本机是否存有上次填写的内容 */
+function hasSaved(){
+  try{ return !!(localStorage.getItem(LS_KEY) || localStorage.getItem('resume-builder-v2')); }
+  catch(e){ return false; }
+}
+/* 清空本机存档，回到内置示例 */
+function clearLocal(){
+  askConfirm('清空本机保存的简历内容，并载入内置示例？\n（建议先点「备份数据」留个底）', function(){
+    try{
+      localStorage.removeItem(LS_KEY);
+      localStorage.removeItem('resume-builder-v2');
+    }catch(e){}
+    state = migrate(JSON.parse(JSON.stringify(DEFAULTS)));
+    save(); renderAll();
+    toast('已清空本机数据，现在显示的是内置示例。');
+  });
+}
 var state = load() || migrate(JSON.parse(JSON.stringify(DEFAULTS)));
 var saveTimer = null;
 function save(){
@@ -608,6 +629,10 @@ function renderEditor(){
   h += '<div class="hint"><b>填法说明</b>（和 md 一致）：空行=分段；<code>A || B</code>=左标题右日期；' +
        '<code>标签：</code>开头=标签行；<code>- </code>=圆点条；<code>1. </code>=编号条；行首<code>Tab</code>=再深一级；' +
        '<code>**加粗**</code>（选中后按 Ctrl+B）；<code>![图](地址)</code>=插图。</div>';
+  if(hasSaved()){
+    h += '<div class="savednote"><span>本机浏览器保存了上次填写的内容，已自动载入（不是内置示例）。</span>' +
+         '<button data-clearlocal="1">清空本机数据，载入示例</button></div>';
+  }
   h += '<div class="card"><h3>版式间距</h3>';
   h += '<div class="sliderlabel"><span>正文字号（整页等比缩放）</span><b id="vBaseFont">' + state.settings.baseFont.toFixed(1) + ' pt</b></div>';
   h += '<input class="slider" type="range" min="7.5" max="14" step="0.1" data-set="baseFont" value="' + state.settings.baseFont + '">';
@@ -811,6 +836,7 @@ function boot(){
       return;
     }
     /* 页眉行的增删（不属于任何大区块） */
+    if(b.dataset.clearlocal){ clearLocal(); return; }
     if(b.dataset.addline){
       var ni = state.header.lines.length;
       state.header.lines.push('');
