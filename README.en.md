@@ -64,7 +64,7 @@ You can also download `example-resume.json` (Chinese sample) or `example-resume-
 
 ### Language
 
-The UI supports **Chinese and English** (button at the top-right). The language you pick is remembered; your resume content is never touched by switching languages.
+The UI supports **Chinese and English** (switch at the top-right; the active language is highlighted in green, with a small grey hint underneath such as "Click 中文 to switch to Chinese"). Your choice is remembered, and your resume content is never touched by switching languages.
 
 ## Notes
 

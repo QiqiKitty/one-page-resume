@@ -1,10 +1,10 @@
 {
   "settings": {
-    "secGap": 1,
-    "blockGap": 0,
-    "lineGap": 1.12,
-    "indentStep": 0.5,
-    "baseFont": 8.8,
+    "secGap": 2.8,
+    "blockGap": 3.4,
+    "lineGap": 1.41,
+    "indentStep": 0.55,
+    "baseFont": 4.5,
     "photoW": 24
   },
   "header": {

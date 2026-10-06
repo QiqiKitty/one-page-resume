@@ -10,27 +10,30 @@
   html,body{height:100%;}
   body{font-family:var(--f);background:#e9ebef;color:#111;display:flex;flex-direction:column;overflow:hidden;}
   .topbar{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#111;color:#fff;flex-wrap:wrap;flex:0 0 auto;}
-  .topbar .tb-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;}
-  .topbar .tb-right{display:flex;align-items:center;gap:14px;margin-left:auto;}
+  .topbar .tb-left{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+  .topbar .tb-mid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;margin-left:16px;}
+  .topbar .tb-right{display:flex;align-items:center;margin-left:auto;}
   .brand{display:flex;align-items:center;gap:8px;color:#fff;}
-  .brand .logo{width:26px;height:26px;color:#fff;flex:0 0 auto;}
-  .brand .brandname{font-size:16px;font-weight:800;letter-spacing:.5px;white-space:nowrap;}
+  .brand .logo{width:27px;height:27px;color:#fff;flex:0 0 auto;}
+  .brand .brandname{font-size:16.5px;font-weight:800;letter-spacing:.5px;white-space:nowrap;}
+  .langbox{display:flex;flex-direction:column;align-items:center;gap:3px;}
   .langswitch{display:flex;border:1px solid #555;border-radius:7px;overflow:hidden;}
-  .langswitch button{font-family:var(--f);font-size:12px;font-weight:700;padding:5px 10px;border:0;background:#000;color:#aaa;cursor:pointer;}
-  .langswitch button.on{background:#fff;color:#111;}
-  /* 右下角打赏 */
+  .langswitch button{font-family:var(--f);font-size:12px;font-weight:700;padding:5px 11px;border:0;background:#000;color:#9aa4b0;cursor:pointer;}
+  .langswitch button.on{background:#16a34a;color:#fff;}          /* 当前语言：绿色 */
+  .langhint{font-size:10.5px;color:#7c8794;white-space:nowrap;line-height:1.2;}  /* 灰色小字提示 */
+  /* 右下角打赏（比原来大 1.5 倍） */
   .coffee{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;align-items:center;}
-  .coffeebtn{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--f);
-    background:#fff;color:#111;border:1px solid #d5d8de;border-radius:12px;padding:8px 12px 6px;
-    cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12);}
-  .coffeebtn .cup{width:24px;height:24px;color:#111;}
-  .coffeebtn .coffeetext{font-size:11px;font-weight:700;letter-spacing:.5px;}
+  .coffeebtn{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--f);
+    background:#fff;color:#111;border:1px solid #d5d8de;border-radius:16px;padding:12px 18px 9px;
+    cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.14);}
+  .coffeebtn .cup{width:36px;height:36px;color:#111;}
+  .coffeebtn .coffeetext{font-size:15px;font-weight:700;letter-spacing:.5px;}
   .coffeebtn:hover{border-color:#111;}
   .qrpop{position:absolute;right:0;bottom:calc(100% + 10px);background:#fff;border:1px solid #d5d8de;
     border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:none;text-align:center;}
   .qrpop.show{display:block;}
-  .qrpop img{display:block;width:250px;max-width:66vw;height:auto;border-radius:8px;}
-  .qrpop .qrcap{font-size:12px;font-weight:700;color:#111;margin-top:7px;}
+  .qrpop img{display:block;width:330px;max-width:70vw;height:auto;border-radius:8px;}
+  .qrpop .qrcap{font-size:13px;font-weight:700;color:#111;margin-top:7px;}
   .topbar button{font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer;border-radius:7px;padding:7px 13px;border:1px solid #fff;background:#fff;color:#111;}
   .topbar button.dark{background:#000;color:#fff;border-color:#555;}
   .topbar .fitbadge{font-size:11.5px;color:#9fb0c0;white-space:nowrap;}
@@ -224,6 +227,17 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
 <body>
 <div class="topbar">
   <div class="tb-left">
+    <div class="brand" title="一页简历 / One Page Resume">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6.5" y="2.5" width="19" height="27" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M11 9.5h10M11 14h10M11 18.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="22.5" cy="23.5" r="6.4" fill="currentColor"/>
+        <path d="M22.5 20.6v5.8M20.6 22.5h3.8" stroke="#111" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span class="brandname" data-i18n="appName">一页简历</span>
+    </div>
+  </div>
+  <div class="tb-mid">
     <span class="fitbadge" id="fitNote"></span>
     <button onclick="exportPDF()" data-i18n="btnPdf">导出 PDF</button>
     <button onclick="exportHTML()" data-i18n="btnHtml">导出 HTML</button>
@@ -233,18 +247,12 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
   </div>
   <div class="tb-right">
-    <div class="langswitch" role="group" aria-label="Language">
-      <button data-lang="zh" title="中文">中文</button>
-      <button data-lang="en" title="English">EN</button>
-    </div>
-    <div class="brand" title="一页简历 / One Page Resume">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="6.5" y="2.5" width="19" height="27" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/>
-        <path d="M11 9.5h10M11 14h10M11 18.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="22.5" cy="23.5" r="6.4" fill="currentColor"/>
-        <path d="M22.5 20.6v5.8M20.6 22.5h3.8" stroke="#111" stroke-width="1.9" stroke-linecap="round" transform="rotate(0 22.5 23.5)"/>
-      </svg>
-      <span class="brandname" data-i18n="appName">一页简历</span>
+    <div class="langbox">
+      <div class="langswitch" role="group" aria-label="Language">
+        <button data-lang="zh" title="中文">中文</button>
+        <button data-lang="en" title="English">EN</button>
+      </div>
+      <div class="langhint" data-i18n="langHint">点击 EN 切换英文</div>
     </div>
   </div>
 </div>
@@ -290,6 +298,7 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
       <path d="M5 11h17v9a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
       <path d="M22 13h3.2a3.3 3.3 0 0 1 0 6.6H22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
       <path d="M9.5 7.5c0-1.4 1.6-1.7 1.6-3M14 7.5c0-1.4 1.6-1.7 1.6-3M18.5 7.5c0-1.4 1.6-1.7 1.6-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M13.5 19.9C10.2 16.9 11.9 14.2 13.5 16.2C15.1 14.2 16.8 16.9 13.5 19.9Z" fill="currentColor"/>
     </svg>
     <span class="coffeetext" data-i18n="tipLabel">爱心咖啡</span>
   </button>
@@ -551,12 +560,12 @@ function migrate(st){
   }
   delete st.header.line1;
   delete st.header.line2;
-  if(!st.settings){ st.settings = { secGap: 1.0, blockGap: 0, lineGap: 1.12, indentStep: 0.5, baseFont: 8.8, photoW: 24 }; }
-  if(typeof st.settings.secGap !== 'number'){ st.settings.secGap = 1.0; }
+  if(!st.settings){ st.settings = { secGap: 2.8, blockGap: 3.4, lineGap: 1.41, indentStep: 0.55, baseFont: 4.5, photoW: 24 }; }
+  if(typeof st.settings.secGap !== 'number'){ st.settings.secGap = 2.8; }
   if(typeof st.settings.blockGap !== 'number'){ st.settings.blockGap = 0; }
-  if(typeof st.settings.lineGap !== 'number'){ st.settings.lineGap = 1.12; }
-  if(typeof st.settings.indentStep !== 'number'){ st.settings.indentStep = 0.5; }
-  if(typeof st.settings.baseFont !== 'number'){ st.settings.baseFont = 8.8; }
+  if(typeof st.settings.lineGap !== 'number'){ st.settings.lineGap = 1.41; }
+  if(typeof st.settings.indentStep !== 'number'){ st.settings.indentStep = 0.55; }
+  if(typeof st.settings.baseFont !== 'number'){ st.settings.baseFont = 4.5; }
   if(typeof st.settings.photoW !== 'number'){ st.settings.photoW = 24; }
   if(!st.sections || !st.sections.length){ return null; }
   st.sections.forEach(function(sec){
@@ -587,7 +596,7 @@ function migrate(st){
 var LS_KEY = 'resume-builder-v3';
 var LS_SPLIT = 'resume-builder-split';
 var DEFAULTS = {
-  settings: { secGap: 1.0, blockGap: 0, lineGap: 1.12, indentStep: 0.5, baseFont: 8.8, photoW: 24 },
+  settings: { secGap: 2.8, blockGap: 3.4, lineGap: 1.41, indentStep: 0.55, baseFont: 4.5, photoW: 24 },
   header: {
     name: '张三', job: '嵌入式软件工程师',
     lines: ['电话：13800000000 | 邮箱：zhangsan@example.com | 工作年限：3 年经验',
@@ -642,7 +651,7 @@ var DEFAULTS = {
 
 /* ============ 英文示例数据（首次以英文界面打开时使用） ============ */
 var DEFAULTS_EN = {
-  settings: { secGap: 1.0, blockGap: 0, lineGap: 1.12, indentStep: 0.5, baseFont: 8.8, photoW: 24 },
+  settings: { secGap: 2.8, blockGap: 3.4, lineGap: 1.41, indentStep: 0.55, baseFont: 4.5, photoW: 24 },
   header: {
     name: 'John Doe', job: 'Embedded Software Engineer',
     lines: ['Phone: +1 555 000 0000 | Email: john.doe@example.com | Experience: 3 years',
@@ -705,6 +714,7 @@ var I18N = {
     bannerText: '⚠ 当前是在预览窗口里打开的，浏览器会拦截「打印」和「下载」。请直接用浏览器打开 index.html 文件，或点右边按钮：',
     bannerOpen: '在新标签页打开', bannerOk: '知道了',
     tipLabel: '爱心咖啡', tipCaption: '爱心打赏',
+    langHint: '点击 EN 切换英文',
     hint: '<b>填法说明</b>（和 md 一致）：空行=分段；<code>A || B</code>=左标题右日期；<code>标签：</code>开头=标签行；<code>- </code>=圆点条；<code>1. </code>=编号条；行首<code>Tab</code>=再深一级；<code>**加粗**</code>（选中后按 Ctrl+B）；<code>![图](地址)</code>=插图。',
     savedNote: '本机浏览器保存了上次填写的内容，已自动载入（不是内置示例）。',
     clearLocal: '清空本机数据，载入示例',
@@ -761,6 +771,7 @@ var I18N = {
     bannerText: '⚠ This page is open inside a preview frame, where the browser blocks printing and downloads. Open index.html directly in a browser, or use the button:',
     bannerOpen: 'Open in new tab', bannerOk: 'Got it',
     tipLabel: 'Buy me a coffee', tipCaption: 'Support this project',
+    langHint: 'Click 中文 to switch to Chinese',
     hint: '<b>Syntax</b> (same as Markdown): blank line = new paragraph; <code>A || B</code> = left title + right date; <code>Tags:</code> at line start = tag line; <code>- </code> = bullet; <code>1. </code> = numbered item; leading <code>Tab</code> = one level deeper; <code>**bold**</code> (or Ctrl+B); <code>![alt](url)</code> = image.',
     savedNote: 'This browser has your previously saved content loaded (not the built-in sample).',
     clearLocal: 'Clear local data and load sample',
