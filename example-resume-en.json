@@ -1,0 +1,79 @@
+{
+  "settings": {
+    "secGap": 1,
+    "blockGap": 0,
+    "lineGap": 1.12,
+    "indentStep": 0.5,
+    "baseFont": 8.8,
+    "photoW": 24
+  },
+  "header": {
+    "name": "John Doe",
+    "job": "Embedded Software Engineer",
+    "lines": [
+      "Phone: +1 555 000 0000 | Email: john.doe@example.com | Experience: 3 years",
+      "Born: 1998.01 | Nationality: N/A | Degree: Bachelor | Location: Anytown"
+    ],
+    "photo": ""
+  },
+  "sections": [
+    {
+      "id": "w",
+      "title": "Experience & Projects",
+      "style": "proj",
+      "blocks": [
+        {
+          "id": "w1",
+          "title": "Example Tech Co., Ltd. || 2021.07 - 2024.06",
+          "body": "Embedded Software Engineer | R&D Dept. (sample: this line becomes a subtitle)\nTags: sample tag one, sample tag two"
+        },
+        {
+          "id": "w2",
+          "title": "Example Controller Project || 2022.03 - 2023.05",
+          "body": "- Description: project background and scope. This is sample text, just replace it.\n- Challenge: describe the hard part, e.g. new platform, new standard, tight schedule.\n- Role: main developer\n- Responsibilities (sample):\n\t1. First duty: a top-level numbered line is indented one level automatically.\n\t2. Second duty: press Tab at the line start to go one level deeper for sub-items:\n\t\t- sub item one (bullet + deeper indent)\n\t\t- sub item two\n\t3. Third duty.\n- Keywords: C, STM32, CAN, SPI, UART\n- Achievement: what you delivered, e.g. on-time delivery, stable in production."
+        },
+        {
+          "id": "w3",
+          "title": "Example Refactor Project || 2023.06 - 2024.03",
+          "body": "- Description: background of the second project.\n- Challenge: what made it hard.\n- Role: developer\n- Responsibilities: refactored and simplified legacy code, removed redundant logic.\n- Keywords: RTOS, Modbus, RS485\n- Achievement: less code, lower maintenance cost."
+        }
+      ]
+    },
+    {
+      "id": "s",
+      "title": "Skills",
+      "style": "list",
+      "blocks": [
+        {
+          "id": "s1",
+          "body": "- Solid C programming with good coding habits (sample).\n- STM32 and common peripherals: CAN, SPI, I2C, UART (sample).\n- RTOS (FreeRTOS / uCOS) and multi-task programming (sample).\n- Can read schematics and debug hardware independently (sample).\n- Git, Keil / IAR and other dev tools (sample).",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "id": "m",
+      "title": "Summary",
+      "style": "list",
+      "blocks": [
+        {
+          "id": "m1",
+          "body": "Write your summary here: self-learning, hands-on skills, teamwork, ownership, etc. 2-4 lines is usually enough. Sample text, replace it.",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "title": "Education",
+      "style": "list",
+      "blocks": [
+        {
+          "id": "e1",
+          "title": "2017.09 ~ 2021.06 || Example University || Electronic Information Engineering (BSc)",
+          "body": "- 2020.09 | National | Example Competition, Second Prize (sample)\n- 2019.06 | University | Example Scholarship (sample)\n- CET-4"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+# One Page Resume
+
+**English** | [中文](README.md)
+
+A tiny **single-file, install-free, offline-capable** resume builder: type on the left, see a live one-page A4 resume on the right, export to PDF or HTML anytime.
+
+> Live demo: **https://forbitliang.github.io/one-page-resume/**
+> (You can also download `index.html` and double-click it — it works fully offline.)
+
+---
+
+## Why
+
+Most resume templates either require an account, add a watermark, or break as soon as you edit them in Word. This tool takes a different approach:
+
+- **WYSIWYG** — edit on the left, the resume updates instantly on the right
+- **Always one page** — when content grows, the font is auto-scaled to fit a single A4 page (you can also tune font size, line spacing, indents and section gaps yourself)
+- **Your data stays with you** — content is stored only in your browser's localStorage; nothing is uploaded
+- **Clean export** — no watermark, no footer marks in the exported HTML/PDF
+
+## Features
+
+### Two-level blocks
+- **Sections** (Experience, Projects, Skills, Summary, Education…): rename, reorder, add, delete
+- **Blocks** inside a section (a company, a project, an item): also add/remove/reorder
+- **Title line**: each block can have its own heading (auto-bold, left title + right date), clearly separated from the body
+
+### Tune the layout
+- Body font size (4–20 pt)
+- Section gap / block gap
+- Line spacing
+- Indent step (characters per level)
+- Photo size (3:4)
+
+### Writing syntax (Markdown-like)
+
+| Syntax | Result |
+| --- | --- |
+| blank line | new paragraph |
+| `A \|\| B` | left title + right date |
+| `A \|\| B \|\| C` | education line (date / school / major) |
+| line starting with `Tags:` | tag line |
+| `- text` | bullet |
+| `1. text` | numbered item (auto indented) |
+| leading `Tab` | one level deeper (e.g. sub-items) |
+| `**bold**` | bold (or select text and press `Ctrl+B`) |
+| `![alt](url)` | image |
+
+### Export
+- **Export PDF** — opens the print dialog; choose "Save as PDF" and set margins to "None"
+- **Export HTML** — a single self-contained HTML file (images embedded)
+- **Back up / Restore** — JSON backup you can move between machines
+
+## Usage
+
+1. Open https://forbitliang.github.io/one-page-resume/
+2. The page starts with a **fictional built-in sample** (John Doe / Example Tech Co.). Click "Load sample" to reset it, then replace it with your own content
+3. When the preview looks right, click "Export PDF" → "Save as PDF", margins "None"
+
+Offline: download `index.html` and open it in a browser (single file, no dependencies).
+You can also download `example-resume.json` (Chinese sample) or `example-resume-en.json` (English sample) and import it with "Restore".
+
+> Your input is kept only in your own browser's localStorage and never uploaded; exported HTML has images embedded.
+
+### Language
+
+The UI supports **Chinese and English** (button at the top-right). The language you pick is remembered; your resume content is never touched by switching languages.
+
+## Notes
+
+- If the content is very long, the font gets scaled down automatically (the top bar shows the effective size and percentage). For a bigger font, trim some text — one A4 page has a hard limit.
+- Inside an **iframe preview**, browsers block printing and downloads. A yellow banner appears in that case: click "Open in new tab". Alternatively, use the "Save it manually" link in the export toast to copy the content out.
+- When printing, set **margins to "None"** and keep zoom at 100%, otherwise the browser re-flows the page and it may spill onto a second page.
+
+## Tech
+
+Pure front-end, zero dependencies — all logic lives in one `index.html` (HTML + CSS + vanilla JavaScript):
+
+- One-page auto-fit: compares against "page height − vertical padding − safety margin" and scales the font down until it fits
+- Print locks the page to a screen-identical A4 box (`296.5mm`) so what you see is what you get
+- Layout parameters are passed via CSS variables (`--sec-gap` / `--block-gap` / `--line-gap` / `--indent-step` / `--photo-w`)
+- Data model: `{ settings, header, sections[].blocks[] }`; older saved data is migrated automatically on load
+- i18n: a small key/value dictionary for Chinese and English UI text
+
+## License
+
+[MIT](LICENSE) — use it, modify it, commercial use is fine; just keep the copyright notice.
