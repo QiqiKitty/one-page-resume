@@ -85,3 +85,21 @@ Pure front-end, zero dependencies — all logic lives in one `index.html` (HTML 
 ## License
 
 [MIT](LICENSE) — use it, modify it, commercial use is fine; just keep the copyright notice.
+
+---
+
+## ☕ Buy me a coffee
+
+This tool is free, open-source, works offline and collects no data. If it saved you some time, you can buy me a coffee:
+
+<p align="center">
+  <img src="images/tip-alipay-intl.jpg" alt="Alipay+ QR code — buy me a coffee" width="240">
+</p>
+
+<p align="center"><b>Scan with Alipay (overseas) · Thank you!</b></p>
+
+> You can also click the "☕ Buy me a coffee" button at the bottom-right of the web app — hovering it shows the same QR code.
+> Chinese users: see the [中文说明](README.md#-爱心咖啡--buy-me-a-coffee) for the domestic Alipay QR code.
+
+Thanks for the support 🙏
+

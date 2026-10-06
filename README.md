@@ -82,3 +82,21 @@
 ## 许可
 
 [MIT](LICENSE) —— 随便用、随便改，商用也行，保留版权声明即可。
+
+---
+
+## ☕ 爱心咖啡 · Buy me a coffee
+
+这个工具免费、开源、不联网，也不收集任何数据。如果它帮你省下了排版的时间，可以请我喝杯咖啡：
+
+<p align="center">
+  <img src="images/tip-alipay-cn.jpg" alt="支付宝收款码 · 爱心打赏" width="240">
+</p>
+
+<p align="center"><b>支付宝扫码 · 爱心打赏</b></p>
+
+> 也可以直接点网页右下角的「☕ 爱心咖啡」按钮，鼠标悬停即可看到同一个收款码。
+> 海外朋友请看 [English README](README.en.md#-buy-me-a-coffee) 里的 Alipay+ 收款码。
+
+谢谢支持 🙏
+
