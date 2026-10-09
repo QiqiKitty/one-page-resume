@@ -72,7 +72,16 @@ The chosen style carries over to **Export PDF / Export HTML**, so the output mat
 3. When the preview looks right, click "Export PDF" → "Save as PDF", margins "None"
 
 Offline: download `index.html` and open it in a browser (single file, no dependencies).
-You can also download `example-resume.json` (Chinese sample) or `example-resume-en.json` (English sample) and import it with "Restore".
+
+**Want to see it in action?** Download a sample JSON and import it with "Restore":
+
+| Sample file | Content |
+| --- | --- |
+| `example-resume-full.json` | **Full example**: 6 sections / 11 blocks (2 companies, 4 projects, patents, quantified results) — shows how much content still fits on one page |
+| `example-resume.json` | Short Chinese sample (张三) |
+| `example-resume-en.json` | English sample (John Doe) |
+
+> All people and companies in the samples are fictional — just replace them with your own content.
 
 > Your input is kept only in your own browser's localStorage and never uploaded; exported HTML has images embedded.
 
