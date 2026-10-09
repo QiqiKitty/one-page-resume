@@ -20,6 +20,21 @@ Most resume templates either require an account, add a watermark, or break as so
 
 ## Features
 
+### Templates (new)
+
+**Content templates** — switch the whole resume structure in one click (replaces your content; back up first):
+
+| Template | Best for |
+| --- | --- |
+| Experienced · Tech | Engineers with work experience (the built-in sample) |
+| New graduate | No work experience: education first, internships & campus projects highlighted |
+| Lead / Manager | Team size, delivery cadence, cross-team coordination |
+| Career switch | A "Summary" that explains motivation and transferable skills |
+| English resume | Summary / Skills / Experience / Projects / Education |
+| Blank | Start from scratch, no sample text |
+
+**Layout presets** — change font size and spacing only, **never your content**: Standard / Compact / Airy / Large type. Fine-tune with the sliders afterwards.
+
 ### Two-level blocks
 - **Sections** (Experience, Projects, Skills, Summary, Education…): rename, reorder, add, delete
 - **Blocks** inside a section (a company, a project, an item): also add/remove/reorder

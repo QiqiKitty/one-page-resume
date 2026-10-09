@@ -92,6 +92,16 @@
   .slider{width:100%;}
   .sliderlabel{font-size:12px;color:#555;margin:6px 0 2px;display:flex;justify-content:space-between;}
   .sliderlabel b{color:#111;}
+  /* 模板卡片 */
+  .tplrow{display:flex;gap:6px;align-items:center;}
+  .tplrow select{flex:1;min-width:0;}
+  .tplapply{font-family:var(--f);font-size:12px;font-weight:700;padding:7px 12px;border:1px solid #111;
+    background:#111;color:#fff;border-radius:6px;cursor:pointer;white-space:nowrap;}
+  .tplpresets{display:flex;gap:6px;flex-wrap:wrap;}
+  .tplpresets button{font-family:var(--f);font-size:12px;padding:6px 11px;border:1px solid #c9cdd4;
+    background:#fff;border-radius:6px;cursor:pointer;}
+  .tplpresets button:hover{border-color:#111;}
+  .tplhint{font-size:11px;color:#888;line-height:1.65;margin-top:7px;}
   @media (max-width:820px){ .editor{width:320px !important;} .preview{padding:12px;} }
   /* ===== 移动端专属（≤720px）：编辑 / 预览 分页显示，桌面端完全不受影响 ===== */
   .corners{display:contents;}          /* 桌面端：两个角标直接浮在视口上，等于没这层包裹 */
@@ -756,6 +766,152 @@ var DEFAULTS_EN = {
   ]
 };
 
+/* ============ 内容模板（只替换区块，不改版式参数） ============ */
+var TEMPLATES = [
+  { id: 'sample', zh: '社招 · 技术岗（内置示例）', en: 'Experienced · Tech (sample)' },
+  { id: 'fresh',  zh: '应届生 / 校招',            en: 'New graduate' },
+  { id: 'lead',   zh: '负责人 / 管理岗',          en: 'Lead / Manager' },
+  { id: 'switch', zh: '转岗 / 转行',              en: 'Career switch' },
+  { id: 'en',     zh: '英文简历 English',         en: 'English resume' },
+  { id: 'blank',  zh: '空白（从零开始）',          en: 'Blank' }
+];
+var CUR_TPL = 'sample';
+function tplName(id){
+  for(var i = 0; i < TEMPLATES.length; i++){
+    if(TEMPLATES[i].id === id){ return (LANG === 'en') ? TEMPLATES[i].en : TEMPLATES[i].zh; }
+  }
+  return id;
+}
+/* 返回某个模板的区块定义（无 id，应用时再生成） */
+function templateSections(id){
+  if(id === 'sample'){ return cloneSample(LANG).sections; }
+  if(id === 'fresh'){
+    return [
+      { title: '教育经历', style: 'list', blocks: [{ title: '2019.09 ~ 2023.06 || 某某大学 || 电子信息工程（本科）', body:
+'- 主修课程：电路分析、模拟/数字电路、单片机原理、C 语言程序设计（示例）\n' +
+'- 绩点 3.6/4.0，专业前 15%（示例）' }] },
+      { title: '专业技能', style: 'list', blocks: [{ title: '', body:
+'- 熟悉 C 语言，掌握 STM32 等 MCU 的基本开发流程（示例）\n' +
+'- 熟悉 UART、SPI、I2C、CAN 等常用外设（示例）\n' +
+'- 会使用 Keil、Altium Designer、示波器等工具（示例）\n' +
+'- 英语 CET-6（示例）' }] },
+      { title: '实习经历', style: 'proj', blocks: [{ title: '某某科技有限公司 · 嵌入式实习生 || 2022.07 - 2022.12', body:
+'- 描述：参与某控制器固件的维护与功能开发（示例）。\n' +
+'- 负责部分：\n' +
+'\t1. 修复外设驱动缺陷，补充测试用例。\n' +
+'\t2. 协助整理通信协议文档与测试记录。\n' +
+'- 项目成就：缺陷率下降，实习期考核优秀（示例）。' }] },
+      { title: '校园项目', style: 'proj', blocks: [{ title: '基于 STM32 的智能小车 || 2021.09 - 2022.06', body:
+'- 描述：课程设计项目，负责下位机控制与传感器采集（示例）。\n' +
+'- 负责部分：电机驱动、循迹算法、串口通信。\n' +
+'- 项目成就：课程设计优秀，获校级竞赛二等奖（示例）。' }] },
+      { title: '荣誉奖项', style: 'list', blocks: [{ title: '', body:
+'- 2021.10 ｜ 国家 ｜ 某某学科竞赛二等奖（示例）\n' +
+'- 2020.09 ｜ 校级 ｜ 一等奖学金（示例）' }] },
+      { title: '自我评价', style: 'list', blocks: [{ title: '', body:
+'动手能力强，喜欢折腾硬件与代码；自学能力和团队协作意识较强（示例文本，可替换）。' }] }
+    ];
+  }
+  if(id === 'lead'){
+    return [
+      { title: '工作经历', style: 'proj', blocks: [
+        { title: '某某科技股份有限公司 || 2018.07 - 至今', body:
+'- 职位：软件负责人｜团队规模 8 人（示例）\n' +
+'- 负责部分：\n' +
+'\t1. 制定技术路线与版本节奏，把控交付质量。\n' +
+'\t2. 团队建设：招聘、培养、绩效与开发规范。\n' +
+'- 项目成就：交付周期缩短约 30%，线上故障率下降（示例）。' },
+        { title: '某某平台重构项目 || 2022.03 - 2023.06', body:
+'- 描述：老平台重构，涉及 3 个团队协作（示例）。\n' +
+'- 项目角色：项目负责人\n' +
+'- 负责部分：需求拆解、里程碑管理、风险控制、跨团队协调。\n' +
+'- 项目成就：按期上线，维护成本显著下降（示例）。' }] },
+      { title: '专业能力', style: 'list', blocks: [{ title: '', body:
+'- 技术：嵌入式软件架构、功能安全、C/C++（示例）\n' +
+'- 管理：需求管理、进度管理、团队培养（示例）' }] },
+      { title: '教育经历', style: 'list', blocks: [{ title: '2014.09 ~ 2018.06 || 某某大学 || 自动化（本科）', body:
+'- 英语 CET-6（示例）' }] }
+    ];
+  }
+  if(id === 'switch'){
+    return [
+      { title: '个人概述', style: 'list', blocks: [{ title: '', body:
+'从事某某工作 N 年，希望转向某某方向；已系统学习……（示例：用一段话说明转岗动机、可迁移能力与匹配点）。' }] },
+      { title: '相关工作经历', style: 'proj', blocks: [{ title: '某某公司 · 某某岗位 || 2019.07 - 至今', body:
+'- 描述：与目标岗位相关的职责与项目（示例）。\n' +
+'- 可迁移能力：需求分析、跨部门沟通、文档与流程建设。\n' +
+'- 项目成就：用数据说明结果（示例）。' }] },
+      { title: '技能与学习', style: 'list', blocks: [{ title: '', body:
+'- 已完成课程 / 证书：……（示例）\n' +
+'- 自学项目：……（示例）' }] },
+      { title: '教育经历', style: 'list', blocks: [{ title: '2015.09 ~ 2019.06 || 某某大学 || 某某专业（本科）', body:
+'- 英语 CET-4（示例）' }] }
+    ];
+  }
+  if(id === 'en'){
+    return [
+      { title: 'Summary', style: 'list', blocks: [{ title: '', body:
+'Write 2-4 lines about your experience, strengths and the role you target. Sample text — replace it.' }] },
+      { title: 'Skills', style: 'list', blocks: [{ title: '', body:
+'- C / C++, embedded firmware (sample)\n' +
+'- STM32, CAN, SPI, I2C, UART (sample)\n' +
+'- RTOS, Git, Keil / IAR (sample)' }] },
+      { title: 'Experience', style: 'proj', blocks: [{ title: 'Example Tech Co., Ltd. || 2021.07 - Present', body:
+'- Role: Embedded Software Engineer | R&D Dept. (sample)\n' +
+'- Responsibilities:\n' +
+'\t1. Firmware development for motor controllers (sample).\n' +
+'\t2. Driver bring-up and hardware debugging (sample).\n' +
+'- Achievement: shipped to production and stable in the field (sample).' }] },
+      { title: 'Projects', style: 'proj', blocks: [{ title: 'Example Controller Project || 2022.03 - 2023.05', body:
+'- Description: what the project was (sample).\n' +
+'- Challenge: what made it hard (sample).\n' +
+'- Achievement: a measurable result (sample).' }] },
+      { title: 'Education', style: 'list', blocks: [{ title: '2017.09 ~ 2021.06 || Example University || Electronic Information Engineering (BSc)', body:
+'- GPA 3.6/4.0 (sample)' }] }
+    ];
+  }
+  /* blank */
+  return [{ title: '自定义区块', style: 'auto', blocks: [{ title: '', body: '' }] }];
+}
+function applyTemplate(id){
+  var secs = templateSections(id);
+  state.sections = secs.map(function(s){
+    return {
+      id: uid(),
+      title: s.title || '',
+      style: s.style || 'auto',
+      blocks: (s.blocks || []).map(function(b){
+        return { id: uid(), title: b.title || '', body: b.body || '' };
+      })
+    };
+  });
+  CUR_TPL = id;
+  save(); renderAll();
+  toast(T('tplApplied', { t: tplName(id) }));
+}
+
+/* ============ 版式预设（只改字号与间距，不动内容） ============ */
+var LAYOUT_PRESETS = [
+  { id: 'std',     zh: '标准',   en: 'Standard',   s: { baseFont: 8.8, secGap: 1.0, blockGap: 0,   lineGap: 1.12, indentStep: 0.5, photoW: 24 } },
+  { id: 'compact', zh: '紧凑',   en: 'Compact',    s: { baseFont: 8.0, secGap: 0.6, blockGap: 0,   lineGap: 1.05, indentStep: 0.4, photoW: 22 } },
+  { id: 'loose',   zh: '宽松',   en: 'Airy',       s: { baseFont: 9.6, secGap: 1.8, blockGap: 1.2, lineGap: 1.35, indentStep: 0.6, photoW: 26 } },
+  { id: 'big',     zh: '大字号', en: 'Large type', s: { baseFont: 12,  secGap: 1.6, blockGap: 1.0, lineGap: 1.25, indentStep: 0.5, photoW: 28 } }
+];
+function presetName(id){
+  for(var i = 0; i < LAYOUT_PRESETS.length; i++){
+    if(LAYOUT_PRESETS[i].id === id){ return (LANG === 'en') ? LAYOUT_PRESETS[i].en : LAYOUT_PRESETS[i].zh; }
+  }
+  return id;
+}
+function applyPreset(id){
+  var p = null;
+  LAYOUT_PRESETS.forEach(function(x){ if(x.id === id){ p = x; } });
+  if(!p){ return; }
+  Object.keys(p.s).forEach(function(k){ state.settings[k] = p.s[k]; });
+  save(); renderAll();
+  toast(T('presetApplied', { t: presetName(id) }));
+}
+
 /* ============ 多语言 ============ */
 var LS_LANG = 'onepage-resume-lang';
 var I18N = {
@@ -768,6 +924,14 @@ var I18N = {
     tipLabel: '爱心咖啡', tipCaption: '爱心打赏',
     langHint: '点击 EN 切换英文',
     tabEdit: '✏️ 编辑', tabView: '👁 预览',
+    cardTpl: '模板',
+    tplContent: '内容模板（会替换现有内容）',
+    tplApply: '应用模板',
+    tplLayout: '版式预设（只改字号与间距，不动内容）',
+    tplHint: '换内容模板前建议先点「备份数据」留个底；版式预设只调整字号/间距/缩进，随时可以再改。',
+    confirmTpl: '应用模板「{t}」会替换当前填写的全部内容。建议先「备份数据」。确定继续吗？',
+    tplApplied: '已应用模板：{t}',
+    presetApplied: '已套用版式：{t}',
     hint: '<b>填法说明</b>（和 md 一致）：空行=分段；<code>A || B</code>=左标题右日期；<code>标签：</code>开头=标签行；<code>- </code>=圆点条；<code>1. </code>=编号条；行首<code>Tab</code>=再深一级；<code>**加粗**</code>（选中后按 Ctrl+B）；<code>![图](地址)</code>=插图。',
     savedNote: '本机浏览器保存了上次填写的内容，已自动载入（不是内置示例）。',
     clearLocal: '清空本机数据，载入示例',
@@ -826,6 +990,14 @@ var I18N = {
     tipLabel: 'Buy me a coffee', tipCaption: 'Support this project',
     langHint: 'Click 中文 to switch to Chinese',
     tabEdit: '✏️ Edit', tabView: '👁 Preview',
+    cardTpl: 'Templates',
+    tplContent: 'Content template (replaces current content)',
+    tplApply: 'Apply',
+    tplLayout: 'Layout preset (spacing & font size only)',
+    tplHint: 'Back up first if you switch a content template. Layout presets only touch font size / spacing / indent, and you can change them anytime.',
+    confirmTpl: 'Applying "{t}" replaces everything you have written. Consider clicking "Back up" first. Continue?',
+    tplApplied: 'Template applied: {t}',
+    presetApplied: 'Layout preset applied: {t}',
     hint: '<b>Syntax</b> (same as Markdown): blank line = new paragraph; <code>A || B</code> = left title + right date; <code>Tags:</code> at line start = tag line; <code>- </code> = bullet; <code>1. </code> = numbered item; leading <code>Tab</code> = one level deeper; <code>**bold**</code> (or Ctrl+B); <code>![alt](url)</code> = image.',
     savedNote: 'This browser has your previously saved content loaded (not the built-in sample).',
     clearLocal: 'Clear local data and load sample',
@@ -951,6 +1123,20 @@ function renderEditor(){
     h += '<div class="savednote"><span>' + T('savedNote') + '</span>' +
          '<button data-clearlocal="1">' + T('clearLocal') + '</button></div>';
   }
+  /* 模板卡片 */
+  h += '<div class="card"><h3>' + T('cardTpl') + '</h3>';
+  h += '<label>' + T('tplContent') + '</label>';
+  h += '<div class="tplrow"><select id="tplSel">';
+  TEMPLATES.forEach(function(t){
+    h += '<option value="' + t.id + '"' + (t.id === CUR_TPL ? ' selected' : '') + '>' +
+         esc((LANG === 'en') ? t.en : t.zh) + '</option>';
+  });
+  h += '</select><button class="tplapply" data-applytpl="1">' + T('tplApply') + '</button></div>';
+  h += '<label>' + T('tplLayout') + '</label><div class="tplpresets">';
+  LAYOUT_PRESETS.forEach(function(p){
+    h += '<button data-preset="' + p.id + '">' + esc((LANG === 'en') ? p.en : p.zh) + '</button>';
+  });
+  h += '</div><div class="tplhint">' + T('tplHint') + '</div></div>';
   h += '<div class="card"><h3>' + T('cardLayout') + '</h3>';
   h += '<div class="sliderlabel"><span>' + T('baseFont') + '</span><b id="vBaseFont">' + state.settings.baseFont.toFixed(1) + ' ' + U.pt + '</b></div>';
   h += '<input class="slider" type="range" min="4" max="20" step="0.1" data-set="baseFont" value="' + state.settings.baseFont + '">';
@@ -1158,6 +1344,13 @@ function boot(){
     }
     /* 页眉行的增删（不属于任何大区块） */
     if(b.dataset.clearlocal){ clearLocal(); return; }
+    if(b.dataset.applytpl){
+      var sel = document.getElementById('tplSel');
+      var tid = sel ? sel.value : 'sample';
+      askConfirm(T('confirmTpl', { t: tplName(tid) }), function(){ applyTemplate(tid); });
+      return;
+    }
+    if(b.dataset.preset){ applyPreset(b.dataset.preset); return; }
     if(b.dataset.addline){
       var ni = state.header.lines.length;
       state.header.lines.push('');
