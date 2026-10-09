@@ -114,10 +114,13 @@
   .corners{display:contents;}          /* 桌面端：两个角标直接浮在视口上，等于没这层包裹 */
   .mtabs{display:none;}                /* 桌面端隐藏移动端切换条 */
   @media (max-width:720px){
-    /* 1) 页面改为文档流滚动：避免 100% 高度 + 内滚动在手机上的抖动与底部被裁 */
-    body{display:block;overflow:visible;padding:0;}
+    /* 1) 页面改为文档流滚动。
+       注意：参考简历 CSS 里有 body{display:flex;flex-direction:column;align-items:center;
+       padding:18px 12px 40px}，而且它在更靠后的样式表里 —— 普通规则会被它盖掉，
+       导致手机上面板缩成内容宽度并居中（页面左右被裁、还滑不到）。必须用 !important。 */
+    body{display:block !important;overflow:visible !important;padding:0 !important;}
     /* 2) 品牌与语言开关并成一行 */
-    .corners{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 0;}
+    .corners{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 0;width:100%;}
     .corner{position:static;width:auto;padding:0;}
     .brand .brandname{font-size:15px;}
     .langhint{display:none;}
@@ -126,13 +129,13 @@
     .topbar button{font-size:12px;padding:6px 10px;}
     .topbar .fitbadge{flex:0 0 100%;order:-1;text-align:center;font-size:11px;}
     /* 4) 移动端切换条（吸顶） */
-    .mtabs{display:flex;gap:8px;padding:8px 12px 0;position:sticky;top:0;z-index:70;background:#e9ebef;}
+    .mtabs{display:flex;gap:8px;padding:8px 12px 0;position:sticky;top:0;z-index:70;background:#e9ebef;width:100%;}
     .mtabs button{flex:1;font-family:var(--f);font-size:14px;font-weight:700;padding:9px 6px;
       border:1px solid #c9cdd4;background:#fff;color:#333;border-radius:9px;cursor:pointer;}
     .mtabs button.on{background:#111;color:#fff;border-color:#111;}
     /* 5) 左右改为上下分页：一次只显示一个面板，各自整屏宽 */
-    .app{display:block;min-height:0;}
-    .editor,.preview{width:auto !important;overflow:visible !important;padding:12px;padding-bottom:78px;}
+    .app{display:block;min-height:0;width:100%;}
+    .editor,.preview{width:100% !important;overflow:visible !important;padding:12px;padding-bottom:78px;}
     .splitter{display:none;}
     body[data-mview="edit"] .preview{display:none;}
     body[data-mview="view"] .editor{display:none;}
