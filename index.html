@@ -93,12 +93,45 @@
   .sliderlabel{font-size:12px;color:#555;margin:6px 0 2px;display:flex;justify-content:space-between;}
   .sliderlabel b{color:#111;}
   @media (max-width:820px){ .editor{width:320px !important;} .preview{padding:12px;} }
+  /* ===== 移动端专属（≤720px）：编辑 / 预览 分页显示，桌面端完全不受影响 ===== */
+  .corners{display:contents;}          /* 桌面端：两个角标直接浮在视口上，等于没这层包裹 */
+  .mtabs{display:none;}                /* 桌面端隐藏移动端切换条 */
+  @media (max-width:720px){
+    /* 1) 页面改为文档流滚动：避免 100% 高度 + 内滚动在手机上的抖动与底部被裁 */
+    body{display:block;overflow:visible;padding:0;}
+    /* 2) 品牌与语言开关并成一行 */
+    .corners{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 0;}
+    .corner{position:static;width:auto;padding:0;}
+    .brand .brandname{font-size:15px;}
+    .langhint{display:none;}
+    /* 3) 黑条更紧凑，字号提示独占一行 */
+    .topbar{margin:8px 10px 0;padding:8px 10px;gap:6px;}
+    .topbar button{font-size:12px;padding:6px 10px;}
+    .topbar .fitbadge{flex:0 0 100%;order:-1;text-align:center;font-size:11px;}
+    /* 4) 移动端切换条（吸顶） */
+    .mtabs{display:flex;gap:8px;padding:8px 12px 0;position:sticky;top:0;z-index:70;background:#e9ebef;}
+    .mtabs button{flex:1;font-family:var(--f);font-size:14px;font-weight:700;padding:9px 6px;
+      border:1px solid #c9cdd4;background:#fff;color:#333;border-radius:9px;cursor:pointer;}
+    .mtabs button.on{background:#111;color:#fff;border-color:#111;}
+    /* 5) 左右改为上下分页：一次只显示一个面板，各自整屏宽 */
+    .app{display:block;min-height:0;}
+    .editor,.preview{width:auto !important;overflow:visible !important;padding:12px;}
+    .splitter{display:none;}
+    body[data-mview="edit"] .preview{display:none;}
+    body[data-mview="view"] .editor{display:none;}
+    /* 6) 打赏按钮略收，避免遮挡 */
+    .coffee{right:12px;bottom:12px;}
+    .coffeebtn{padding:10px 14px 8px;}
+    .coffeebtn .cup{width:30px;height:30px;}
+    .coffeebtn .coffeetext{font-size:13px;}
+    .qrpop img{width:200px;}
+  }
   @page{size:A4;margin:0;}
   @media print{
     body{display:block;background:#fff;overflow:visible;padding:0;}
-    .topbar,.editor,.splitter,.banner,.toast,.modal,.coffee,.corner{display:none !important;}
+    .topbar,.editor,.splitter,.banner,.toast,.modal,.coffee,.corner,.mtabs{display:none !important;}
     .app{display:block;}
-    .preview{overflow:visible;padding:0;background:#fff;}
+    .preview{display:block !important;overflow:visible;padding:0;background:#fff;}
     .stage{max-width:none;height:auto !important;margin:0 !important;}
     #zoomer{transform:none !important;width:210mm !important;}
     /* 打印时锁定成与屏幕一致的一页盒子：高度略小于 A4，避免舍入多出空白页 */
@@ -232,26 +265,27 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
 <style id="spacingCss"></style>
 </head>
 <body>
-<!-- 页面左上角：品牌（浮在浅色背景上） -->
-<div class="corner corner-l">
-  <div class="brand" title="一页简历 / One Page Resume">
-    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="6.5" y="2.5" width="19" height="27" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/>
-      <path d="M11 9.5h10M11 14h10M11 18.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="22.5" cy="23.5" r="6.4" fill="currentColor"/>
-      <path d="M22.5 20.6v5.8M20.6 22.5h3.8" stroke="#e9ebef" stroke-width="1.9" stroke-linecap="round"/>
-    </svg>
-    <span class="brandname" data-i18n="appName">一页简历</span>
-  </div>
-</div>
-<!-- 页面右上角：中英文切换 -->
-<div class="corner corner-r">
-  <div class="langbox">
-    <div class="langswitch" role="group" aria-label="Language">
-      <button data-lang="zh" title="中文">中文</button>
-      <button data-lang="en" title="English">EN</button>
+<!-- 页面左上角：品牌 / 右上角：语言开关（桌面端浮在视口上；移动端并成一行） -->
+<div class="corners">
+  <div class="corner corner-l">
+    <div class="brand" title="一页简历 / One Page Resume">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6.5" y="2.5" width="19" height="27" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M11 9.5h10M11 14h10M11 18.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="22.5" cy="23.5" r="6.4" fill="currentColor"/>
+        <path d="M22.5 20.6v5.8M20.6 22.5h3.8" stroke="#e9ebef" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span class="brandname" data-i18n="appName">一页简历</span>
     </div>
-    <div class="langhint" data-i18n="langHint">点击 EN 切换英文</div>
+  </div>
+  <div class="corner corner-r">
+    <div class="langbox">
+      <div class="langswitch" role="group" aria-label="Language">
+        <button data-lang="zh" title="中文">中文</button>
+        <button data-lang="en" title="English">EN</button>
+      </div>
+      <div class="langhint" data-i18n="langHint">点击 EN 切换英文</div>
+    </div>
   </div>
 </div>
 <!-- 居中的黑色操作条（保持原样） -->
@@ -265,6 +299,11 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
     <button class="dark" onclick="resetSample()" data-i18n="btnSample">恢复示例</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
   </div>
+</div>
+<!-- 移动端专属：编辑 / 预览 切换（桌面端隐藏） -->
+<div class="mtabs" id="mtabs">
+  <button data-mview="edit" data-i18n="tabEdit">✏️ 编辑</button>
+  <button data-mview="view" data-i18n="tabView">👁 预览</button>
 </div>
 <div class="banner" id="banner">
   <span data-i18n="bannerText">⚠ 当前是在预览窗口里打开的，浏览器会拦截「打印」和「下载」。请直接用浏览器打开 index.html 文件，或点右边按钮：</span>
@@ -336,6 +375,9 @@ function autoFit(manual){
   var note = document.getElementById('fitNote');
   var size = BASE_BODY;
   applySize(size);
+  /* 页面不可见时（移动端停在「编辑」页）所有尺寸都是 0，无法测量：
+     直接返回，避免把字号一路缩到最小；等切到「预览」页或打印前会重新计算。 */
+  if(!page.clientHeight || page.offsetParent === null){ return; }
   /* 可用高度 = 页面高度 - 上下内边距（不是整页高度！），再留 1.5mm 余量防打印舍入 */
   var cs = window.getComputedStyle(page);
   var mmPx = 96 / 25.4;
@@ -725,6 +767,7 @@ var I18N = {
     bannerOpen: '在新标签页打开', bannerOk: '知道了',
     tipLabel: '爱心咖啡', tipCaption: '爱心打赏',
     langHint: '点击 EN 切换英文',
+    tabEdit: '✏️ 编辑', tabView: '👁 预览',
     hint: '<b>填法说明</b>（和 md 一致）：空行=分段；<code>A || B</code>=左标题右日期；<code>标签：</code>开头=标签行；<code>- </code>=圆点条；<code>1. </code>=编号条；行首<code>Tab</code>=再深一级；<code>**加粗**</code>（选中后按 Ctrl+B）；<code>![图](地址)</code>=插图。',
     savedNote: '本机浏览器保存了上次填写的内容，已自动载入（不是内置示例）。',
     clearLocal: '清空本机数据，载入示例',
@@ -782,6 +825,7 @@ var I18N = {
     bannerOpen: 'Open in new tab', bannerOk: 'Got it',
     tipLabel: 'Buy me a coffee', tipCaption: 'Support this project',
     langHint: 'Click 中文 to switch to Chinese',
+    tabEdit: '✏️ Edit', tabView: '👁 Preview',
     hint: '<b>Syntax</b> (same as Markdown): blank line = new paragraph; <code>A || B</code> = left title + right date; <code>Tags:</code> at line start = tag line; <code>- </code> = bullet; <code>1. </code> = numbered item; leading <code>Tab</code> = one level deeper; <code>**bold**</code> (or Ctrl+B); <code>![alt](url)</code> = image.',
     savedNote: 'This browser has your previously saved content loaded (not the built-in sample).',
     clearLocal: 'Clear local data and load sample',
@@ -1015,7 +1059,10 @@ function renderPreview(){
 function fitZoom(){
   var st = document.getElementById('stage'), pg = document.getElementById('page'), zm = document.getElementById('zoomer');
   if(!st || !pg || !zm){ return; }
-  var avail = document.getElementById('preview').clientWidth - 44;
+  var pv = document.getElementById('preview');
+  var avail = pv.clientWidth - 44;
+  /* 预览面板被隐藏时（移动端「编辑」页）宽度为 0，跳过，等切回来再算 */
+  if(!(avail > 40)){ return; }
   var k = Math.min(1.25, avail / pg.offsetWidth);
   if(!(k > 0)){ k = 1; }
   zm.style.transform = 'scale(' + k + ')';
@@ -1237,6 +1284,11 @@ function boot(){
   document.querySelectorAll('.langswitch button').forEach(function(btn){
     btn.addEventListener('click', function(){ setLang(btn.dataset.lang); });
   });
+  /* 移动端：编辑 / 预览 切换（桌面端该条被隐藏，点不到） */
+  document.querySelectorAll('.mtabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){ setMobileView(btn.dataset.mview); });
+  });
+  applyMobileView();
   /* 右下角打赏：悬停或点击显示收款码 */
   var coffee = document.getElementById('coffee');
   var cbtn = document.getElementById('coffeeBtn');
@@ -1255,6 +1307,31 @@ function boot(){
   }
   syncStaticText();
   renderAll();
+}
+
+/* ============ 移动端：编辑 / 预览 分页 ============ */
+var LS_MVIEW = 'onepage-resume-mview';
+var MVIEW = 'edit';
+try{
+  var mv = localStorage.getItem(LS_MVIEW);
+  if(mv === 'edit' || mv === 'view'){ MVIEW = mv; }
+}catch(e){}
+function applyMobileView(){
+  /* 只改 body 上的标记；桌面端 CSS 不引用它，所以桌面不受影响 */
+  try{ document.body.dataset.mview = MVIEW; }catch(e){}
+  document.querySelectorAll('.mtabs button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.mview === MVIEW);
+  });
+}
+function setMobileView(v){
+  if(v !== 'edit' && v !== 'view'){ return; }
+  MVIEW = v;
+  try{ localStorage.setItem(LS_MVIEW, v); }catch(e){}
+  applyMobileView();
+  if(v === 'view'){
+    /* 预览刚变为可见：重新渲染以触发自适应（可见时才能测量） */
+    setTimeout(function(){ renderPreview(); }, 0);
+  }
 }
 
 /* ============ 语言切换 ============ */
@@ -1386,12 +1463,18 @@ function manualSave(){
 }
 function exportPDF(){
   applySpacing();
+  /* 移动端可能停在「编辑」页（预览被隐藏）：先临时显示出来，才能测量与打印 */
+  var pv = document.getElementById('preview');
+  var wasHidden = false;
+  try{ wasHidden = !!pv && window.getComputedStyle(pv).display === 'none'; }catch(e){}
+  if(wasHidden){ pv.style.display = 'block'; }
   autoFit(false);
   if(inIframe()){
     toast(T('printHint'), 15000);
   }
   setTimeout(function(){
     try{ window.print(); }catch(e){ toast(T('printBlocked')); }
+    if(wasHidden){ pv.style.display = ''; }
   }, 80);
 }
 function buildExportHTML(){

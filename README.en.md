@@ -62,6 +62,16 @@ You can also download `example-resume.json` (Chinese sample) or `example-resume-
 
 > Your input is kept only in your own browser's localStorage and never uploaded; exported HTML has images embedded.
 
+### Mobile
+
+On narrow screens (≤720px) the app switches to an **Edit / Preview tab layout** (a switch bar appears at the top; your choice is remembered):
+
+- **Edit tab**: the form takes the full width and the page scrolls normally — no more cramped side-by-side panels
+- **Preview tab**: the A4 page fills the width, scaled to fit; **pinch to zoom** for details
+- Clicking "Export PDF" from the Edit tab works too — the preview is shown automatically for printing
+
+Desktop layout (>720px) is completely unaffected.
+
 ### Language
 
 The UI supports **Chinese and English** (switch at the top-right; the active language is highlighted in green, with a small grey hint underneath such as "Click 中文 to switch to Chinese"). Your choice is remembered, and your resume content is never touched by switching languages.
