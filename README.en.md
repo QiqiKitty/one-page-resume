@@ -20,20 +20,19 @@ Most resume templates either require an account, add a watermark, or break as so
 
 ## Features
 
-### Templates (new)
+### Style templates (new)
 
-**Content templates** — switch the whole resume structure in one click (replaces your content; back up first):
+Switch the resume's **look** in one click — colors, heading bars and borders only. Your content, font size and spacing are untouched:
 
-| Template | Best for |
+| Style | Look |
 | --- | --- |
-| Experienced · Tech | Engineers with work experience (the built-in sample) |
-| New graduate | No work experience: education first, internships & campus projects highlighted |
-| Lead / Manager | Team size, delivery cadence, cross-team coordination |
-| Career switch | A "Summary" that explains motivation and transferable skills |
-| English resume | Summary / Skills / Experience / Projects / Education |
-| Blank | Start from scratch, no sample text |
+| Classic mono | Default: pure black & white, thin rule under headings (safest for printing) |
+| Blue headings | Headings and dates in blue, bold blue rule, dark-blue name |
+| Bar headings | Light grey heading with a bold blue bar on the left |
+| Double rule | Double line under headings, dark grey — formal |
+| Soft cards | Each section in a light grey rounded card with a short blue accent line |
 
-**Layout presets** — change font size and spacing only, **never your content**: Standard / Compact / Airy / Large type. Fine-tune with the sliders afterwards.
+The chosen style carries over to **Export PDF / Export HTML**, so the output matches the preview exactly.
 
 ### Two-level blocks
 - **Sections** (Experience, Projects, Skills, Summary, Education…): rename, reorder, add, delete

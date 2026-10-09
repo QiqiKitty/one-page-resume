@@ -5,7 +5,8 @@
     "lineGap": 1.41,
     "indentStep": 0.55,
     "baseFont": 4.5,
-    "photoW": 24
+    "photoW": 24,
+    "style": "classic"
   },
   "header": {
     "name": "张三",
