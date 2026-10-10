@@ -885,7 +885,8 @@ var I18N = {
     pngOk: '已生成图片：{name}',
     pngOpenHint: '<br><a href="#" onclick="openLastPng();return false;" style="color:#1a56a8">没看到下载？点这里在新标签页打开图片，再右键/长按保存</a>',
     pngFailedLoad: '图片加载失败：浏览器限制或内容过大。可改用「导出 PDF」再截图，或换 Chrome 打开。',
-    pngFailedDraw: '图片绘制失败：画布被浏览器安全策略阻止（常见于本地文件方式打开）。建议改用「导出 PDF」再截图。',
+    pngFailedDraw: '图片绘制失败：画布被浏览器安全策略阻止。若你是直接双击本地文件（file:// 方式）打开的，请改用网页地址访问，或先「导出 PDF」再截图。',
+    pngFailedSave: '图片已生成，但浏览器拦下了自动下载。',
     bannerText: '⚠ 当前是在预览窗口里打开的，浏览器会拦截「打印」和「下载」。请直接用浏览器打开 index.html 文件，或点右边按钮：',
     bannerOpen: '在新标签页打开', bannerOk: '知道了',
     tipLabel: '爱心咖啡', tipCaption: '爱心打赏',
@@ -954,7 +955,8 @@ var I18N = {
     pngOk: 'Image saved: {name}',
     pngOpenHint: '<br><a href="#" onclick="openLastPng();return false;" style="color:#1a56a8">No download? Click here to open the image in a new tab, then right-click / long-press to save</a>',
     pngFailedLoad: 'Image failed to load: browser restriction or content too large. Use "Export PDF" and screenshot instead, or try Chrome.',
-    pngFailedDraw: 'Drawing failed: the canvas was blocked by browser security (common when opening the file locally). Please use "Export PDF" and screenshot instead.',
+    pngFailedDraw: 'Drawing failed: the canvas was blocked by browser security. If you opened the file locally (file://), please use a web address instead, or export a PDF and screenshot it.',
+    pngFailedSave: 'The image was generated, but the browser blocked the automatic download.',
     bannerText: '⚠ This page is open inside a preview frame, where the browser blocks printing and downloads. Open index.html directly in a browser, or use the button:',
     bannerOpen: 'Open in new tab', bannerOk: 'Got it',
     tipLabel: 'Buy me a coffee', tipCaption: 'Support this project',
@@ -1330,13 +1332,30 @@ function exportPNG(){
             '</foreignObject></svg>';
   var name = (state.header.name || 'resume') + (LANG === 'en' ? '-onepage.png' : '-一页版.png');
   toast(T('pngWorking'), 6000);
+
+  /* 图片源顺序很关键：
+     ① data: 地址 —— 不会污染画布（toBlob 不会被安全策略拒绝），用 file:// 打开本地文件时也能用；
+     ② blob: 地址 —— 仅当 ① 加载失败时兜底（个别浏览器对超长 data URL 有限制），
+        注意 blob: 加载的 SVG 会让画布变成"污染"状态，届时 toBlob 会被拒绝，
+        所以它只作为最后手段，并且下面会主动探测污染、给出准确提示。 */
   var img = new Image();
-  /* 优先用 Blob 地址（不受 data URL 长度限制），失败再退回 data URL */
-  var triedData = false;
-  function fallbackToData(){
-    triedData = true;
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  var srcIndex = 0;
+  function nextSource(){
+    if(srcIndex === 0){
+      srcIndex = 1;
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      return;
+    }
+    if(srcIndex === 1){
+      srcIndex = 2;
+      try{
+        img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+        return;
+      }catch(e){ /* 落到下面报错 */ }
+    }
+    toast(T('pngFailedLoad'), 15000);
   }
+  img.onerror = function(){ nextSource(); };
   img.onload = function(){
     try{
       var c = document.createElement('canvas');
@@ -1345,6 +1364,10 @@ function exportPNG(){
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);
+      /* 主动探测画布是否被"污染"：被污染时 getImageData 会抛异常，
+         这样能给出准确原因，而不是等到 toBlob 才失败 */
+      try{ ctx.getImageData(0, 0, 1, 1); }
+      catch(e){ toast(T('pngFailedDraw'), 15000); return; }
       c.toBlob(function(blob){
         if(!blob){ toast(T('pngFailedDraw'), 15000); return; }
         /* 手机端/桌面端都可能拦截"自动下载"（尤其在内嵌 iframe 里），
@@ -1363,21 +1386,13 @@ function exportPNG(){
           ok = true;
         }catch(e){ ok = false; }
         toast(ok ? T('pngOk', { name: esc(name) }) + T('pngOpenHint')
-                 : T('pngFailedDraw'), 25000);
+                 : T('pngFailedSave') + T('pngOpenHint'), 25000);
       }, 'image/png');
     }catch(e){
       toast(T('pngFailedDraw'), 15000);   /* 多为画布被安全策略阻止 */
     }
   };
-  img.onerror = function(){
-    if(!triedData){ fallbackToData(); return; }
-    toast(T('pngFailedLoad'), 15000);     /* 图片加载失败：浏览器限制或内容过大 */
-  };
-  try{
-    img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-  }catch(e){
-    fallbackToData();
-  }
+  nextSource();
 }
 function renderAll(focusSel){
   renderEditor();
