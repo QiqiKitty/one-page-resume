@@ -406,9 +406,9 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
 <div class="fsview" id="fsview">
   <div class="fsbar">
     <button data-fs="out" aria-label="zoom out">−</button>
-    <input class="fsrange" id="fsRange" type="range" min="50" max="400" step="10" value="100" aria-label="zoom">
+    <input class="fsrange" id="fsRange" type="range" min="10" max="400" step="10" value="60" aria-label="zoom">
     <button data-fs="in" aria-label="zoom in">＋</button>
-    <span class="fszoom" id="fsZoom">100%</span>
+    <span class="fszoom" id="fsZoom">60%</span>
     <button data-fs="fit" data-i18n="fsFit">适应</button>
     <span class="fsflex"></span>
     <button data-fs="print" data-i18n="btnPdf">导出 PDF</button>
@@ -1237,14 +1237,15 @@ function fitZoom(){
 
 /* ============ 全屏预览 ============ */
 var FS_ON = false, FS_NATIVE = false;
-var FS_STEP = 1.0;                        /* 相对"适应宽度"的倍数：1 = 适应 = 100% */
-var FS_MIN = 0.5, FS_MAX = 4.0, FS_INC = 0.1;   /* 50% ~ 400%，每档 10% */
+var FS_STEP = 0.6;                        /* 相对"适应宽度"的倍数：1 = 适应 = 100% */
+var FS_MIN = 0.1, FS_MAX = 4.0, FS_INC = 0.1;   /* 10% ~ 400%，每档 10% */
+var FS_DEFAULT = 0.6;                     /* 进入全屏时的默认比例 */
 function toggleFullscreen(){ FS_ON ? exitFullscreenView() : enterFullscreenView(); }
 function enterFullscreenView(){
   var view = document.getElementById('fsview'), stage = document.getElementById('fsstage');
   if(!view || !stage){ return; }
   FS_ON = true;
-  FS_STEP = 1.0;
+  FS_STEP = FS_DEFAULT;
   fsSyncUi();
   stage.appendChild(document.getElementById('zoomer'));   /* 把缩放窗口搬进浮层 */
   view.classList.add('show');
@@ -1263,7 +1264,7 @@ function exitFullscreenView(){
   var view = document.getElementById('fsview'), stage = document.getElementById('stage');
   if(!view || !stage){ return; }
   FS_ON = false;
-  FS_STEP = 1.0;
+  FS_STEP = FS_DEFAULT;
   FS_NATIVE = false;
   stage.appendChild(document.getElementById('zoomer'));   /* 搬回预览区 */
   view.classList.remove('show');

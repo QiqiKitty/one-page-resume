@@ -69,7 +69,8 @@ The chosen style carries over to **Export PDF / Export HTML**, so the output mat
 ### Fullscreen preview (great on phones)
 Click the **⛶** button at the top-right of the preview:
 
-- **＋ / −** zooms from "fit width" up to 3×; once zoomed in you can drag around (pinch-zoom works too)
+- Starts at **60%**; use the slider or **＋ / −** to zoom from **10% to 400%** in **10% steps**
+- Once zoomed in you can drag around (pinch-zoom works too); "Fit" jumps back to 100% (exactly fills the width)
 - "Export PDF / Export PNG" are available right in the fullscreen toolbar
 - Press `Esc` (or click "✕ Close") to exit
 
