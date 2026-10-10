@@ -126,7 +126,8 @@
     background:#000;color:#fff;border-radius:8px;cursor:pointer;}
   .fsbar button:hover{border-color:#fff;}
   .fsbar .fsclose{background:#fff;color:#111;border-color:#fff;}
-  .fszoom{font-size:12px;color:#9aa4b0;min-width:44px;text-align:center;}
+  .fszoom{font-size:12px;color:#9aa4b0;min-width:46px;text-align:center;}
+  .fsrange{width:150px;max-width:32vw;accent-color:#fff;cursor:pointer;}
   .fsflex{flex:1;}
   .fsstage{flex:1;overflow:auto;padding:12px;text-align:center;}
   body.fs-on{overflow:hidden;}
@@ -405,9 +406,10 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
 <div class="fsview" id="fsview">
   <div class="fsbar">
     <button data-fs="out" aria-label="zoom out">−</button>
-    <button data-fs="fit" data-i18n="fsFit">适应</button>
+    <input class="fsrange" id="fsRange" type="range" min="50" max="400" step="10" value="100" aria-label="zoom">
     <button data-fs="in" aria-label="zoom in">＋</button>
     <span class="fszoom" id="fsZoom">100%</span>
+    <button data-fs="fit" data-i18n="fsFit">适应</button>
     <span class="fsflex"></span>
     <button data-fs="print" data-i18n="btnPdf">导出 PDF</button>
     <button data-fs="png" data-i18n="btnPng">导出 PNG</button>
@@ -882,7 +884,8 @@ var I18N = {
     pngWorking: '正在生成图片（约 1~3 秒）…',
     pngOk: '已生成图片：{name}',
     pngOpenHint: '<br><a href="#" onclick="openLastPng();return false;" style="color:#1a56a8">没看到下载？点这里在新标签页打开图片，再右键/长按保存</a>',
-    pngFailed: '图片生成失败：可能是浏览器不支持该方式。可以改用「导出 PDF」再截图，或换 Chrome / Edge 打开。',
+    pngFailedLoad: '图片加载失败：浏览器限制或内容过大。可改用「导出 PDF」再截图，或换 Chrome 打开。',
+    pngFailedDraw: '图片绘制失败：画布被浏览器安全策略阻止（常见于本地文件方式打开）。建议改用「导出 PDF」再截图。',
     bannerText: '⚠ 当前是在预览窗口里打开的，浏览器会拦截「打印」和「下载」。请直接用浏览器打开 index.html 文件，或点右边按钮：',
     bannerOpen: '在新标签页打开', bannerOk: '知道了',
     tipLabel: '爱心咖啡', tipCaption: '爱心打赏',
@@ -950,7 +953,8 @@ var I18N = {
     pngWorking: 'Generating image (1-3s)…',
     pngOk: 'Image saved: {name}',
     pngOpenHint: '<br><a href="#" onclick="openLastPng();return false;" style="color:#1a56a8">No download? Click here to open the image in a new tab, then right-click / long-press to save</a>',
-    pngFailed: 'Image export failed — this browser may not support it. Use "Export PDF" and screenshot instead, or try Chrome / Edge.',
+    pngFailedLoad: 'Image failed to load: browser restriction or content too large. Use "Export PDF" and screenshot instead, or try Chrome.',
+    pngFailedDraw: 'Drawing failed: the canvas was blocked by browser security (common when opening the file locally). Please use "Export PDF" and screenshot instead.',
     bannerText: '⚠ This page is open inside a preview frame, where the browser blocks printing and downloads. Open index.html directly in a browser, or use the button:',
     bannerOpen: 'Open in new tab', bannerOk: 'Got it',
     tipLabel: 'Buy me a coffee', tipCaption: 'Support this project',
@@ -1218,7 +1222,8 @@ function fitZoom(){
   if(!(avail > 40)){ return; }
   var baseW = pg.offsetWidth, baseH = pg.offsetHeight;   /* 始终是未缩放的 210mm/297mm */
   var kFit = avail / baseW;
-  var k = (FS_ON && FS_STEP > 0) ? kFit * FS_STEP : Math.min(cap, kFit);
+  /* FS_STEP 是"相对适应宽度的倍数"（1 = 适应）；非全屏时最多 100% */
+  var k = FS_ON ? kFit * FS_STEP : Math.min(cap, kFit);
   if(!(k > 0)){ k = 1; }
   sc.style.transform = 'scale(' + k + ')';
   /* 外层窗口的布局尺寸 = 缩放后的尺寸，配合 overflow:hidden，
@@ -1227,18 +1232,20 @@ function fitZoom(){
   zm.style.height = (baseH * k) + 'px';
   if(!FS_ON){ document.getElementById('stage').style.height = 'auto'; }
   var zl = document.getElementById('fsZoom');
-  if(zl){ zl.textContent = Math.round(k / kFit * 100) + '%'; }
+  if(zl){ zl.textContent = (FS_ON ? Math.round(FS_STEP * 100) : Math.round(k / kFit * 100)) + '%'; }
 }
 
 /* ============ 全屏预览 ============ */
-var FS_ON = false, FS_STEP = 0, FS_NATIVE = false;   /* FS_STEP=0 表示"适应宽度" */
-var FS_STEPS = [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3];
+var FS_ON = false, FS_NATIVE = false;
+var FS_STEP = 1.0;                        /* 相对"适应宽度"的倍数：1 = 适应 = 100% */
+var FS_MIN = 0.5, FS_MAX = 4.0, FS_INC = 0.1;   /* 50% ~ 400%，每档 10% */
 function toggleFullscreen(){ FS_ON ? exitFullscreenView() : enterFullscreenView(); }
 function enterFullscreenView(){
   var view = document.getElementById('fsview'), stage = document.getElementById('fsstage');
   if(!view || !stage){ return; }
   FS_ON = true;
-  FS_STEP = 0;
+  FS_STEP = 1.0;
+  fsSyncUi();
   stage.appendChild(document.getElementById('zoomer'));   /* 把缩放窗口搬进浮层 */
   view.classList.add('show');
   document.body.classList.add('fs-on');
@@ -1256,7 +1263,7 @@ function exitFullscreenView(){
   var view = document.getElementById('fsview'), stage = document.getElementById('stage');
   if(!view || !stage){ return; }
   FS_ON = false;
-  FS_STEP = 0;
+  FS_STEP = 1.0;
   FS_NATIVE = false;
   stage.appendChild(document.getElementById('zoomer'));   /* 搬回预览区 */
   view.classList.remove('show');
@@ -1264,20 +1271,41 @@ function exitFullscreenView(){
   try{ if(document.fullscreenElement && document.exitFullscreen){ document.exitFullscreen(); } }catch(e){}
   setTimeout(function(){ fitZoom(); }, 30);
 }
-function fsZoom(d){
-  var i = FS_STEPS.indexOf(FS_STEP);
-  if(i < 0){ i = 0; }
-  i = Math.max(0, Math.min(FS_STEPS.length - 1, i + d));
-  FS_STEP = FS_STEPS[i];
+/* 把当前的倍数同步到滑杆与百分比显示 */
+function fsSyncUi(){
+  var r = document.getElementById('fsRange');
+  if(r){ r.value = Math.round(FS_STEP * 100); }
+  var zl = document.getElementById('fsZoom');
+  if(zl){ zl.textContent = Math.round(FS_STEP * 100) + '%'; }
+}
+/* 设定倍数（会夹在 50%~400%，按 10% 对齐） */
+function fsSet(v){
+  v = Math.round(Math.max(FS_MIN, Math.min(FS_MAX, v)) * 10) / 10;
+  FS_STEP = v;
+  fsSyncUi();
   fitZoom();
   var host = document.getElementById('fsstage');
-  if(host){ host.scrollLeft = (host.scrollWidth - host.clientWidth) / 2; host.scrollTop = 0; }
+  if(host){
+    host.scrollLeft = (host.scrollWidth - host.clientWidth) / 2;
+    if(v <= 1){ host.scrollTop = 0; }
+  }
+}
+function fsZoom(dir){ fsSet(FS_STEP + dir * FS_INC); }
+
+/* ============ 把 HTML 转成 XML 合法形式（导出 PNG 用） ============ */
+/* SVG 是按 XML 解析的，而 outerHTML 输出的是 HTML 写法：
+   <img> / <br> 这类空元素没有自闭合，会让整段 SVG 解析失败 → 图片加载报错。
+   这就是"手机端（示例无证件照）能导出、电脑端（带证件照的简历）失败"的原因。 */
+function xmlSafe(s){
+  return String(s)
+    .replace(/&nbsp;/g, '&#160;')
+    .replace(/<(img|br|hr|input|meta|link|source|col|area|base|embed|param|track|wbr)\b((?:[^>"']|"[^"]*"|'[^']*')*?)\s*\/?>/gi,
+             function(m, tag, attrs){ return '<' + tag + attrs + '/>'; });
 }
 
-/* ============ 导出 PNG（浏览器端把简历渲染成图片） ============ */
 /* 兜底：下载被浏览器拦下时，手动在新标签页打开图片（再右键/长按保存） */
 function openLastPng(){
-  if(window.__lastPngUrl){ try{ window.open(window.__lastPngUrl, '_blank'); }catch(e){ toast(T('pngFailed')); } }
+  if(window.__lastPngUrl){ try{ window.open(window.__lastPngUrl, '_blank'); }catch(e){ toast(T('pngFailedDraw')); } }
   else { toast(T('noContent')); }
 }
 function exportPNG(){
@@ -1295,13 +1323,19 @@ function exportPNG(){
     '\n.pngroot{font-family:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;color:#111;background:#fff;}' +
     '\nhtml,body{margin:0;padding:0;background:#fff;font-family:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;}' +
     '\n.page{box-shadow:none !important;border-radius:0 !important;margin:0 !important;}' +
-    '</style>' + pg.outerHTML + '</div>';
+    '</style>' + xmlSafe(pg.outerHTML) + '</div>';
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '">' +
             '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html +
             '</foreignObject></svg>';
   var name = (state.header.name || 'resume') + (LANG === 'en' ? '-onepage.png' : '-一页版.png');
   toast(T('pngWorking'), 6000);
   var img = new Image();
+  /* 优先用 Blob 地址（不受 data URL 长度限制），失败再退回 data URL */
+  var triedData = false;
+  function fallbackToData(){
+    triedData = true;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
   img.onload = function(){
     try{
       var c = document.createElement('canvas');
@@ -1311,7 +1345,7 @@ function exportPNG(){
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);
       c.toBlob(function(blob){
-        if(!blob){ toast(T('pngFailed')); return; }
+        if(!blob){ toast(T('pngFailedDraw'), 15000); return; }
         /* 手机端/桌面端都可能拦截"自动下载"（尤其在内嵌 iframe 里），
            所以始终保留一个 blob 地址，失败时可以手动在新标签页打开再右键保存 */
         var tabUrl = '';
@@ -1328,14 +1362,21 @@ function exportPNG(){
           ok = true;
         }catch(e){ ok = false; }
         toast(ok ? T('pngOk', { name: esc(name) }) + T('pngOpenHint')
-                 : T('pngFailed'), 25000);
+                 : T('pngFailedDraw'), 25000);
       }, 'image/png');
     }catch(e){
-      toast(T('pngFailed'), 12000);
+      toast(T('pngFailedDraw'), 15000);   /* 多为画布被安全策略阻止 */
     }
   };
-  img.onerror = function(){ toast(T('pngFailed'), 12000); };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  img.onerror = function(){
+    if(!triedData){ fallbackToData(); return; }
+    toast(T('pngFailedLoad'), 15000);     /* 图片加载失败：浏览器限制或内容过大 */
+  };
+  try{
+    img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+  }catch(e){
+    fallbackToData();
+  }
 }
 function renderAll(focusSel){
   renderEditor();
@@ -1564,12 +1605,16 @@ function boot(){
       var act = btn.dataset.fs;
       if(act === 'in'){ fsZoom(1); }
       else if(act === 'out'){ fsZoom(-1); }
-      else if(act === 'fit'){ FS_STEP = 0; fitZoom(); }
+      else if(act === 'fit'){ fsSet(1); }
       else if(act === 'close'){ exitFullscreenView(); }
       else if(act === 'print'){ exportPDF(); }
       else if(act === 'png'){ exportPNG(); }
     });
   });
+  var fsr = document.getElementById('fsRange');
+  if(fsr){
+    fsr.addEventListener('input', function(){ fsSet(parseFloat(fsr.value) / 100); });
+  }
   document.addEventListener('keydown', function(ev){
     if(!FS_ON){ return; }
     if(ev.key === 'Escape'){ exitFullscreenView(); }
