@@ -406,7 +406,7 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
 <div class="fsview" id="fsview">
   <div class="fsbar">
     <button data-fs="out" aria-label="zoom out">−</button>
-    <input class="fsrange" id="fsRange" type="range" min="10" max="400" step="10" value="60" aria-label="zoom">
+    <input class="fsrange" id="fsRange" type="range" min="10" max="150" step="10" value="60" aria-label="zoom">
     <button data-fs="in" aria-label="zoom in">＋</button>
     <span class="fszoom" id="fsZoom">60%</span>
     <button data-fs="fit" data-i18n="fsFit">适应</button>
@@ -1238,7 +1238,7 @@ function fitZoom(){
 /* ============ 全屏预览 ============ */
 var FS_ON = false, FS_NATIVE = false;
 var FS_STEP = 0.6;                        /* 相对"适应宽度"的倍数：1 = 适应 = 100% */
-var FS_MIN = 0.1, FS_MAX = 4.0, FS_INC = 0.1;   /* 10% ~ 400%，每档 10% */
+var FS_MIN = 0.1, FS_MAX = 1.5, FS_INC = 0.1;   /* 10% ~ 150%，每档 10% */
 var FS_DEFAULT = 0.6;                     /* 进入全屏时的默认比例 */
 function toggleFullscreen(){ FS_ON ? exitFullscreenView() : enterFullscreenView(); }
 function enterFullscreenView(){
