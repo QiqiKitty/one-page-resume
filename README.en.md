@@ -2,6 +2,8 @@
 
 **English** | [中文](README.md)
 
+[![Try it live: edit on the left, live preview on the right](docs/preview.png)](https://forbitliang.github.io/one-page-resume/)
+
 A tiny **single-file, install-free, offline-capable** resume builder: type on the left, see a live one-page A4 resume on the right, export to PDF or HTML anytime.
 
 > Live demo: **https://forbitliang.github.io/one-page-resume/**

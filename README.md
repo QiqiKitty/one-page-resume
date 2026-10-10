@@ -2,6 +2,8 @@
 
 [English](README.en.md) | **中文**
 
+[![在线试用：左边填写，右边实时渲染](docs/preview.png)](https://forbitliang.github.io/one-page-resume/)
+
 一个**单文件、免安装、不联网**的简历排版小工具：左边填内容，右边实时渲染成一页 A4 简历，随时导出 PDF / HTML。
 
 > 在线使用：**https://forbitliang.github.io/one-page-resume/**
