@@ -112,6 +112,24 @@
   .tplhint{font-size:11px;color:#888;line-height:1.65;margin-top:7px;}
   /* 移动端专属提示（桌面隐藏） */
   .mhint{display:none;font-size:11.5px;color:#7a828c;text-align:center;margin:0 0 8px;}
+  /* 预览区右上角：全屏按钮 */
+  .fsbtn{position:absolute;right:14px;top:14px;z-index:60;width:34px;height:34px;line-height:1;
+    font-size:17px;font-family:var(--f);cursor:pointer;border:1px solid #c9cdd4;border-radius:9px;
+    background:rgba(255,255,255,.92);color:#111;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+  .fsbtn:hover{border-color:#111;}
+  .preview{position:relative;}
+  /* 全屏预览浮层 */
+  .fsview{position:fixed;inset:0;z-index:200;background:#20242a;display:none;flex-direction:column;}
+  .fsview.show{display:flex;}
+  .fsbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#111;color:#fff;flex-wrap:wrap;}
+  .fsbar button{font-family:var(--f);font-size:13px;font-weight:700;padding:7px 13px;border:1px solid #444;
+    background:#000;color:#fff;border-radius:8px;cursor:pointer;}
+  .fsbar button:hover{border-color:#fff;}
+  .fsbar .fsclose{background:#fff;color:#111;border-color:#fff;}
+  .fszoom{font-size:12px;color:#9aa4b0;min-width:44px;text-align:center;}
+  .fsflex{flex:1;}
+  .fsstage{flex:1;overflow:auto;padding:12px;text-align:center;}
+  body.fs-on{overflow:hidden;}
   @media (max-width:820px){ .editor{width:320px !important;} .preview{padding:12px;} }
   /* ===== 移动端专属（≤720px）：编辑 / 预览 分页显示，桌面端完全不受影响 ===== */
   .corners{display:contents;}          /* 桌面端：两个角标直接浮在视口上，等于没这层包裹 */
@@ -153,7 +171,7 @@
   @page{size:A4;margin:0;}
   @media print{
     body{display:block;background:#fff;overflow:visible;padding:0;}
-    .topbar,.editor,.splitter,.banner,.toast,.modal,.coffee,.corner,.mtabs,.mhint{display:none !important;}
+    .topbar,.editor,.splitter,.banner,.toast,.modal,.coffee,.corner,.mtabs,.mhint,.fsbtn,.fsview{display:none !important;}
     .app{display:block;}
     .preview{display:block !important;overflow:visible;padding:0;background:#fff;}
     .stage{max-width:none;height:auto !important;margin:0 !important;}
@@ -350,6 +368,7 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
     <span class="fitbadge" id="fitNote"></span>
     <button onclick="exportPDF()" data-i18n="btnPdf">导出 PDF</button>
     <button onclick="exportHTML()" data-i18n="btnHtml">导出 HTML</button>
+    <button class="dark" onclick="exportPNG()" data-i18n="btnPng">导出 PNG</button>
     <button class="dark" onclick="exportJSON()" data-i18n="btnBackup">备份数据</button>
     <button class="dark" onclick="document.getElementById('importFile').click()" data-i18n="btnRestore">恢复数据</button>
     <button class="dark" onclick="resetSample()" data-i18n="btnSample">恢复示例</button>
@@ -371,6 +390,7 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
   <div class="splitter" id="splitter" title="拖动可调整左右宽度，双击复位"></div>
   <main class="preview" id="preview">
     <div class="mhint" data-i18n="mHint">手机屏幕窄，整页会整体缩小显示；可双指放大看细节</div>
+    <button class="fsbtn" id="fsBtn" onclick="toggleFullscreen()" title="全屏预览" aria-label="fullscreen">⛶</button>
     <div class="stage" id="stage">
       <div id="zoomer">
         <div id="scaler">
@@ -379,6 +399,21 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
       </div>
     </div>
   </main>
+</div>
+
+<!-- 全屏预览浮层（把 #zoomer 临时搬进来，放大后可拖动查看） -->
+<div class="fsview" id="fsview">
+  <div class="fsbar">
+    <button data-fs="out" aria-label="zoom out">−</button>
+    <button data-fs="fit" data-i18n="fsFit">适应</button>
+    <button data-fs="in" aria-label="zoom in">＋</button>
+    <span class="fszoom" id="fsZoom">100%</span>
+    <span class="fsflex"></span>
+    <button data-fs="print" data-i18n="btnPdf">导出 PDF</button>
+    <button data-fs="png" data-i18n="btnPng">导出 PNG</button>
+    <button data-fs="close" data-i18n="fsClose" class="fsclose">✕ 退出</button>
+  </div>
+  <div class="fsstage" id="fsstage"></div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
@@ -842,6 +877,11 @@ var I18N = {
     appName: '一页简历',
     btnPdf: '导出 PDF', btnHtml: '导出 HTML', btnBackup: '备份数据',
     btnRestore: '恢复数据', btnSample: '恢复示例',
+    btnPng: '导出 PNG',
+    fsFit: '适应', fsClose: '✕ 退出',
+    pngWorking: '正在生成图片（约 1~3 秒）…',
+    pngOk: '已生成图片：{name}',
+    pngFailed: '图片生成失败：可能是浏览器不支持该方式。可以改用「导出 PDF」再截图，或换 Chrome / Edge 打开。',
     bannerText: '⚠ 当前是在预览窗口里打开的，浏览器会拦截「打印」和「下载」。请直接用浏览器打开 index.html 文件，或点右边按钮：',
     bannerOpen: '在新标签页打开', bannerOk: '知道了',
     tipLabel: '爱心咖啡', tipCaption: '爱心打赏',
@@ -904,6 +944,11 @@ var I18N = {
     appName: 'One Page Resume',
     btnPdf: 'Export PDF', btnHtml: 'Export HTML', btnBackup: 'Back up',
     btnRestore: 'Restore', btnSample: 'Load sample',
+    btnPng: 'Export PNG',
+    fsFit: 'Fit', fsClose: '✕ Close',
+    pngWorking: 'Generating image (1-3s)…',
+    pngOk: 'Image saved: {name}',
+    pngFailed: 'Image export failed — this browser may not support it. Use "Export PDF" and screenshot instead, or try Chrome / Edge.',
     bannerText: '⚠ This page is open inside a preview frame, where the browser blocks printing and downloads. Open index.html directly in a browser, or use the button:',
     bannerOpen: 'Open in new tab', bannerOk: 'Got it',
     tipLabel: 'Buy me a coffee', tipCaption: 'Support this project',
@@ -1152,25 +1197,130 @@ function renderPreview(){
   fitZoom();
 }
 function fitZoom(){
-  var st = document.getElementById('stage'), pg = document.getElementById('page');
+  var pg = document.getElementById('page');
   var zm = document.getElementById('zoomer'), sc = document.getElementById('scaler');
-  if(!st || !pg || !zm || !sc){ return; }
-  var pv = document.getElementById('preview');
-  if(!pv){ return; }
-  /* 用实际内边距算可用宽度（桌面 22px、手机 12px），比写死 44 更准 */
-  var cs = window.getComputedStyle(pv);
-  var avail = pv.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  /* 预览面板被隐藏时（移动端「编辑」页）宽度为 0，跳过，等切回来再算 */
+  if(!pg || !zm || !sc){ return; }
+  var host, padL = 0, padR = 0, cap = 1.25;
+  if(FS_ON){
+    host = document.getElementById('fsstage');
+    padL = padR = 12;
+    cap = 99;                       /* 全屏里不设上限，靠缩放按钮控制 */
+  }else{
+    host = document.getElementById('preview');
+  }
+  if(!host){ return; }
+  var cs = window.getComputedStyle(host);
+  if(!FS_ON){ padL = parseFloat(cs.paddingLeft); padR = parseFloat(cs.paddingRight); }
+  var avail = host.clientWidth - padL - padR;
+  /* 容器不可见（移动端「编辑」页 / 浮层未展开）时宽度为 0，跳过，等可见再算 */
   if(!(avail > 40)){ return; }
   var baseW = pg.offsetWidth, baseH = pg.offsetHeight;   /* 始终是未缩放的 210mm/297mm */
-  var k = Math.min(1.25, avail / baseW);
+  var kFit = avail / baseW;
+  var k = (FS_ON && FS_STEP > 0) ? kFit * FS_STEP : Math.min(cap, kFit);
   if(!(k > 0)){ k = 1; }
   sc.style.transform = 'scale(' + k + ')';
   /* 外层窗口的布局尺寸 = 缩放后的尺寸，配合 overflow:hidden，
      文档宽度就不会被未缩放的 794px 撑开（手机上会被裁切的原因） */
   zm.style.width  = (baseW * k) + 'px';
   zm.style.height = (baseH * k) + 'px';
-  st.style.height = 'auto';
+  if(!FS_ON){ document.getElementById('stage').style.height = 'auto'; }
+  var zl = document.getElementById('fsZoom');
+  if(zl){ zl.textContent = Math.round(k / kFit * 100) + '%'; }
+}
+
+/* ============ 全屏预览 ============ */
+var FS_ON = false, FS_STEP = 0, FS_NATIVE = false;   /* FS_STEP=0 表示"适应宽度" */
+var FS_STEPS = [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3];
+function toggleFullscreen(){ FS_ON ? exitFullscreenView() : enterFullscreenView(); }
+function enterFullscreenView(){
+  var view = document.getElementById('fsview'), stage = document.getElementById('fsstage');
+  if(!view || !stage){ return; }
+  FS_ON = true;
+  FS_STEP = 0;
+  stage.appendChild(document.getElementById('zoomer'));   /* 把缩放窗口搬进浮层 */
+  view.classList.add('show');
+  document.body.classList.add('fs-on');
+  try{
+    if(view.requestFullscreen){
+      var pr = view.requestFullscreen();
+      if(pr && pr.then){ pr.then(function(){ FS_NATIVE = true; },
+                                 function(){ FS_NATIVE = false; }); }
+      else { FS_NATIVE = true; }
+    }
+  }catch(e){ FS_NATIVE = false; }
+  setTimeout(function(){ fitZoom(); }, 30);
+}
+function exitFullscreenView(){
+  var view = document.getElementById('fsview'), stage = document.getElementById('stage');
+  if(!view || !stage){ return; }
+  FS_ON = false;
+  FS_STEP = 0;
+  FS_NATIVE = false;
+  stage.appendChild(document.getElementById('zoomer'));   /* 搬回预览区 */
+  view.classList.remove('show');
+  document.body.classList.remove('fs-on');
+  try{ if(document.fullscreenElement && document.exitFullscreen){ document.exitFullscreen(); } }catch(e){}
+  setTimeout(function(){ fitZoom(); }, 30);
+}
+function fsZoom(d){
+  var i = FS_STEPS.indexOf(FS_STEP);
+  if(i < 0){ i = 0; }
+  i = Math.max(0, Math.min(FS_STEPS.length - 1, i + d));
+  FS_STEP = FS_STEPS[i];
+  fitZoom();
+  var host = document.getElementById('fsstage');
+  if(host){ host.scrollLeft = (host.scrollWidth - host.clientWidth) / 2; host.scrollTop = 0; }
+}
+
+/* ============ 导出 PNG（浏览器端把简历渲染成图片） ============ */
+function exportPNG(){
+  var pg = document.getElementById('page');
+  if(!pg){ return; }
+  autoFit(false);
+  var W = 794, H = 1123, SCALE = 2;          /* 210mm × 297mm @96dpi，2 倍分辨率 */
+  var css = document.getElementById('resumeCss').textContent + '\n' +
+            document.getElementById('spacingCss').textContent;
+  var html = '<div xmlns="http://www.w3.org/1999/xhtml" style="margin:0;padding:0;background:#fff;">' +
+    '<style>' + css +
+    '\nhtml,body{margin:0;padding:0;background:#fff;}' +
+    '\n.page{box-shadow:none !important;border-radius:0 !important;margin:0 !important;}' +
+    '</style>' + pg.outerHTML + '</div>';
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '">' +
+            '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + html +
+            '</foreignObject></svg>';
+  var name = (state.header.name || 'resume') + (LANG === 'en' ? '-onepage.png' : '-一页版.png');
+  toast(T('pngWorking'), 6000);
+  var img = new Image();
+  img.onload = function(){
+    try{
+      var c = document.createElement('canvas');
+      c.width = W * SCALE; c.height = H * SCALE;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(function(blob){
+        if(!blob){ toast(T('pngFailed')); return; }
+        var ok = false;
+        try{
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = name; a.rel = 'noopener';
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){
+            if(a.parentNode){ a.parentNode.removeChild(a); }
+            URL.revokeObjectURL(url);
+          }, 2000);
+          ok = true;
+        }catch(e){ ok = false; }
+        toast(ok ? T('pngOk', { name: esc(name) }) : T('dlBlocked'), 12000);
+      }, 'image/png');
+    }catch(e){
+      toast(T('pngFailed'), 12000);
+    }
+  };
+  img.onerror = function(){ toast(T('pngFailed'), 12000); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 function renderAll(focusSel){
   renderEditor();
@@ -1393,6 +1543,29 @@ function boot(){
     btn.addEventListener('click', function(){ setMobileView(btn.dataset.mview); });
   });
   applyMobileView();
+  /* 全屏预览：工具条按钮 + Esc 退出 */
+  document.querySelectorAll('.fsbar button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var act = btn.dataset.fs;
+      if(act === 'in'){ fsZoom(1); }
+      else if(act === 'out'){ fsZoom(-1); }
+      else if(act === 'fit'){ FS_STEP = 0; fitZoom(); }
+      else if(act === 'close'){ exitFullscreenView(); }
+      else if(act === 'print'){ exportPDF(); }
+      else if(act === 'png'){ exportPNG(); }
+    });
+  });
+  document.addEventListener('keydown', function(ev){
+    if(!FS_ON){ return; }
+    if(ev.key === 'Escape'){ exitFullscreenView(); }
+    else if(ev.key === '+' || ev.key === '='){ fsZoom(1); }
+    else if(ev.key === '-'){ fsZoom(-1); }
+  });
+  /* 浏览器原生全屏被 Esc / 手势退出时，同步收掉浮层 */
+  document.addEventListener('fullscreenchange', function(){
+    if(FS_NATIVE && !document.fullscreenElement){ exitFullscreenView(); }
+  });
+  window.addEventListener('resize', function(){ setTimeout(fitZoom, 60); });
   /* 右下角打赏：悬停或点击显示收款码 */
   var coffee = document.getElementById('coffee');
   var cbtn = document.getElementById('coffeeBtn');
@@ -1562,6 +1735,8 @@ function manualSave(){
     lastExport.text, false);
 }
 function exportPDF(){
+  /* 全屏浮层里点打印：先把缩放窗口搬回预览区，否则打印样式把浮层隐藏后会打出空白页 */
+  if(FS_ON){ exitFullscreenView(); }
   applySpacing();
   /* 移动端可能停在「编辑」页（预览被隐藏）：先临时显示出来，才能测量与打印 */
   var pv = document.getElementById('preview');

@@ -62,8 +62,16 @@ The chosen style carries over to **Export PDF / Export HTML**, so the output mat
 
 ### Export
 - **Export PDF** — opens the print dialog; choose "Save as PDF" and set margins to "None"
+- **Export PNG** — renders the resume into a single image (2× resolution, ~1588×2246) — handy for social posts and chat apps
 - **Export HTML** — a single self-contained HTML file (images embedded)
 - **Back up / Restore** — JSON backup you can move between machines
+
+### Fullscreen preview (great on phones)
+Click the **⛶** button at the top-right of the preview:
+
+- **＋ / −** zooms from "fit width" up to 3×; once zoomed in you can drag around (pinch-zoom works too)
+- "Export PDF / Export PNG" are available right in the fullscreen toolbar
+- Press `Esc` (or click "✕ Close") to exit
 
 ## Usage
 
