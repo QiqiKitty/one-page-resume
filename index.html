@@ -3,7 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>一页简历</title>
+<title>一页简历 - 单文件离线简历排版工具｜自动排成一页 A4，免注册无水印</title>
+<meta name="description" content="左边填写、右边实时渲染成一页 A4 的免费在线简历排版工具。内容再多也会自动缩小字号保证一页装下，导出 PDF 无水印、免注册，数据只存在你的浏览器里。整个工具只有一个 index.html，下载后可离线使用、永久可用，支持手机端与中英文界面，MIT 开源。">
+<meta name="keywords" content="一页简历,简历排版,在线简历,简历模板,简历制作,免费简历,无水印简历,单页简历,简历生成器,免注册">
+<meta name="author" content="ForbitLiang">
+<link rel="canonical" href="https://forbitliang.github.io/one-page-resume/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23111'/%3E%3Crect x='18' y='11' width='28' height='42' rx='3' fill='%23fff'/%3E%3Crect x='24' y='19' width='16' height='3.5' rx='1.7' fill='%23111'/%3E%3Crect x='24' y='27' width='16' height='2' rx='1' fill='%23a9b0ba'/%3E%3Crect x='24' y='33' width='16' height='2' rx='1' fill='%23a9b0ba'/%3E%3Crect x='24' y='39' width='10' height='2' rx='1' fill='%23a9b0ba'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="一页简历">
+<meta property="og:title" content="一页简历 · 自动排成一页 A4 的简历排版工具">
+<meta property="og:description" content="内容再多也自动缩字号，保证塞进一页 A4。免注册、导出无水印、数据只存在你的浏览器里。单文件 HTML，下载后可离线使用。">
+<meta property="og:url" content="https://forbitliang.github.io/one-page-resume/">
+<meta property="og:image" content="https://forbitliang.github.io/one-page-resume/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="一页简历 · 自动排成一页 A4 的简历排版工具">
+<meta name="twitter:description" content="内容再多也自动缩字号保证一页装下。免注册、导出无水印、单文件 HTML 可离线使用。">
+<meta name="twitter:image" content="https://forbitliang.github.io/one-page-resume/og.png">
 <style>
   :root{ --f:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; }
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -877,6 +895,7 @@ var LS_LANG = 'onepage-resume-lang';
 var I18N = {
   zh: {
     appName: '一页简历',
+    pageTitle: '一页简历 - 单文件离线简历排版工具｜自动排成一页 A4，免注册无水印',
     btnPdf: '导出 PDF', btnHtml: '导出 HTML', btnBackup: '备份数据',
     btnRestore: '恢复数据', btnSample: '恢复示例',
     btnPng: '导出 PNG',
@@ -947,6 +966,7 @@ var I18N = {
   },
   en: {
     appName: 'One Page Resume',
+    pageTitle: 'One Page Resume - Single-File Offline Resume Builder That Fits One A4 Page',
     btnPdf: 'Export PDF', btnHtml: 'Export HTML', btnBackup: 'Back up',
     btnRestore: 'Restore', btnSample: 'Load sample',
     btnPng: 'Export PNG',
@@ -1701,7 +1721,7 @@ function syncStaticText(){
   if(qrImg){ qrImg.src = (LANG === 'en') ? QR_INTL : QR_CN; }
   var sp = document.getElementById('splitter');
   if(sp){ sp.title = T('splitterTip'); }
-  document.title = T('appName');
+  document.title = T('pageTitle');
   document.documentElement.lang = (LANG === 'en') ? 'en' : 'zh-CN';
   document.querySelectorAll('.langswitch button').forEach(function(b){
     b.classList.toggle('on', b.dataset.lang === LANG);
