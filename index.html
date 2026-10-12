@@ -54,6 +54,14 @@
   .coffeebtn .cup{width:36px;height:36px;color:#111;}
   .coffeebtn .coffeetext{font-size:15px;font-weight:700;letter-spacing:.5px;}
   .coffeebtn:hover{border-color:#111;}
+  /* 右下角 GitHub 入口（推广用：从社媒来的人需要能看到这是开源项目） */
+  .ghbtn{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--f);
+    font-size:15px;font-weight:700;letter-spacing:.5px;
+    border:1.5px solid #d5d8de;border-radius:14px;background:#fff;color:#111;
+    text-decoration:none;padding:9px 13px 7px;margin-bottom:9px;
+    box-shadow:0 6px 16px rgba(17,17,17,.10);}
+  .ghbtn:hover{border-color:#111;}
+  .ghbtn svg{width:32px;height:32px;display:block;}
   .qrpop{position:absolute;right:0;bottom:calc(100% + 10px);background:#fff;border:1px solid #d5d8de;
     border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:none;text-align:center;}
   .qrpop.show{display:block;}
@@ -404,6 +412,11 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
   <button onclick="openInNewTab()" data-i18n="bannerOpen">在新标签页打开</button>
   <button onclick="hideBanner()" data-i18n="bannerOk">知道了</button>
 </div>
+<!-- 微信内置浏览器：不支持 window.print()，点「导出 PDF」必然失败，必须提前提示 -->
+<div class="banner" id="wxbanner">
+  <span data-i18n="wxBanner">⚠ 你正在微信里打开。微信内置浏览器不支持「导出 PDF」和下载文件，请点右上角 ··· → 在浏览器中打开，再操作导出。</span>
+  <button onclick="hideWxBanner()" data-i18n="bannerOk">知道了</button>
+</div>
 <div class="app" id="app">
   <aside class="editor" id="editor"></aside>
   <div class="splitter" id="splitter" title="拖动可调整左右宽度，双击复位"></div>
@@ -455,6 +468,10 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
     <img id="qrImg" alt="收款码">
     <div class="qrcap" id="qrCap" data-i18n="tipCaption">爱心打赏</div>
   </div>
+  <a class="ghbtn" id="ghBtn" href="https://github.com/ForbitLiang/one-page-resume" target="_blank" rel="noopener" aria-label="GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    <span class="coffeetext" data-i18n="ghLabel">GitHub 开源</span>
+  </a>
   <button class="coffeebtn" id="coffeeBtn" aria-label="tip">
     <svg class="cup" viewBox="0 0 32 32" aria-hidden="true">
       <path d="M5 11h17v9a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
@@ -908,6 +925,8 @@ var I18N = {
     pngFailedSave: '图片已生成，但浏览器拦下了自动下载。',
     bannerText: '⚠ 当前是在预览窗口里打开的，浏览器会拦截「打印」和「下载」。请直接用浏览器打开 index.html 文件，或点右边按钮：',
     bannerOpen: '在新标签页打开', bannerOk: '知道了',
+    wxBanner: '⚠ 你正在微信里打开。微信内置浏览器不支持「导出 PDF」和下载文件，请点右上角 ··· → 在浏览器中打开，再操作导出。',
+    ghLabel: 'GitHub 开源',
     tipLabel: '爱心咖啡', tipCaption: '爱心打赏',
     langHint: '点击 EN 切换英文',
     tabEdit: '✏️ 编辑', tabView: '👁 预览',
@@ -979,6 +998,8 @@ var I18N = {
     pngFailedSave: 'The image was generated, but the browser blocked the automatic download.',
     bannerText: '⚠ This page is open inside a preview frame, where the browser blocks printing and downloads. Open index.html directly in a browser, or use the button:',
     bannerOpen: 'Open in new tab', bannerOk: 'Got it',
+    wxBanner: '⚠ You are viewing this inside WeChat. The in-app browser blocks PDF export and downloads — tap ··· at the top right → Open in browser, then export.',
+    ghLabel: 'Open source',
     tipLabel: 'Buy me a coffee', tipCaption: 'Support this project',
     langHint: 'Click 中文 to switch to Chinese',
     tabEdit: '✏️ Edit', tabView: '👁 Preview',
@@ -1621,8 +1642,11 @@ function boot(){
     fitZoom();
   });
   window.addEventListener('resize', function(){ fitZoom(); });
-  /* 预览窗口（iframe）里浏览器会拦打印与下载，给出提示条 */
-  if(inIframe()){
+  /* 环境提示：微信内置浏览器优先级最高（点导出必定失败，不提示会以为是工具坏了） */
+  if(isWeChat()){
+    var wb = document.getElementById('wxbanner');
+    if(wb){ wb.classList.add('show'); }
+  } else if(inIframe()){
     var bn = document.getElementById('banner');
     if(bn){ bn.classList.add('show'); }
   }
@@ -1740,6 +1764,10 @@ function setLang(l){
 function inIframe(){
   try{ return window.self !== window.top; }catch(e){ return true; }
 }
+/* 微信内置浏览器不支持 window.print()，导出 PDF 会直接失败 */
+function isWeChat(){
+  try{ return /MicroMessenger/i.test(navigator.userAgent || ''); }catch(e){ return false; }
+}
 function toast(html, ms){
   var el = document.getElementById('toast');
   if(!el){ return; }
@@ -1750,6 +1778,10 @@ function toast(html, ms){
 }
 function hideBanner(){
   var b = document.getElementById('banner');
+  if(b){ b.classList.remove('show'); }
+}
+function hideWxBanner(){
+  var b = document.getElementById('wxbanner');
   if(b){ b.classList.remove('show'); }
 }
 function openInNewTab(){
