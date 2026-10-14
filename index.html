@@ -172,15 +172,24 @@
   @page{size:A4;margin:0;}
   @media print{
     body{display:block;background:#fff;overflow:visible;padding:0;}
-    .topbar,.editor,.splitter,.banner,.toast,.modal,.coffee,.corner,.mtabs,.mhint,.fsbtn,.fsview{display:none !important;}
+    .topbar,.editor,.splitter,.banner,.toast,.modal,.coffee,.corner,.corners,.mtabs,.mhint,.fsbtn,.fsview{display:none !important;}
+    /* 兜底：打印时只保留 .app 这条主线，其余顶层元素（角标包裹层、浮层、提示条、打赏按钮）
+       一律不参与打印。这类元素一旦占据了文档最前面的位置，整页简历会被挤到第二页，
+       第一页就成了空白页 —— 这是「导出 PDF 首页空白」的根因。
+       注意：本条仅限主页面使用。独立导出的 HTML（buildExportHTML）里没有 .app，
+       套用这条会把简历整页隐藏，所以那里不能加。 */
+    body > *:not(.app){display:none !important;}
     .app{display:block;}
     .preview{display:block !important;overflow:visible;padding:0;background:#fff;}
     .stage{max-width:none;height:auto !important;margin:0 !important;}
     #zoomer{width:210mm !important;height:auto !important;overflow:visible !important;margin:0 !important;}
     #scaler{transform:none !important;}
     /* 打印时锁定成与屏幕一致的一页盒子：高度略小于 A4，避免舍入多出空白页 */
+    /* break-before:avoid —— 禁止在简历盒前面分页，杜绝整块被推到第二页（首页变空白） */
     .page{width:210mm !important;height:296.5mm !important;overflow:hidden !important;
-      box-shadow:none !important;border-radius:0 !important;margin:0 !important;}
+      box-shadow:none !important;border-radius:0 !important;margin:0 !important;
+      break-before:avoid !important;page-break-before:avoid !important;
+      break-inside:avoid !important;page-break-inside:avoid !important;}
     .page-inner{height:100% !important;}
     .photo.empty{display:none !important;}
   }
