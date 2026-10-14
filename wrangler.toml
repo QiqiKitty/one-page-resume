@@ -3,24 +3,5 @@ compatibility_date = "2026-10-01"
 
 # 纯静态站点：不需要任何构建步骤，index.html 本身就是全部内容。
 # 把仓库根目录作为静态资源目录直接发布即可。
-# 刻意不写 main —— 没有服务端代码，让 Cloudflare 当纯静态站伺服
-# （静态资源请求免费且不限量）。
 [assets]
 directory = "."
-
-# /xxx/ 会去找 xxx/index.html，并把 URL 里的 .html 去掉
-html_handling = "auto-trailing-slash"
-
-# 找不到页面时返回仓库里的 404.html，并且是真正的 404 状态码（不是软 404）
-not_found_handling = "404-page"
-
-# 以后域名定了，可以在这里直接声明自定义域，比在控制台点更可靠
-# （wrangler deploy 会创建域名和 DNS 记录，并且每次部署都重新确认，配置不会漂移）：
-#
-# [[routes]]
-# pattern = "zhuangdexia.com"
-# custom_domain = true
-#
-# [[routes]]
-# pattern = "www.zhuangdexia.com"
-# custom_domain = true
