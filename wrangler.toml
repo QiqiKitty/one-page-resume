@@ -2,6 +2,8 @@ name = "one-page-resume"
 compatibility_date = "2026-10-01"
 
 # 纯静态站点：不需要任何构建步骤，index.html 本身就是全部内容。
-# 把仓库根目录作为静态资源目录直接发布即可。
+# 只发 public/ 这一个目录——README、docs、images、示例 JSON 和 .git
+# 都在它外面，所以绝不会被上传到线上。
+# 注意：wrangler 的 Workers 静态资源不读 .assetsignore，靠目录隔离才稳。
 [assets]
-directory = "."
+directory = "public"
