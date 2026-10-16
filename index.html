@@ -3,7 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>一页简历</title>
+<title>一页简历 - 单文件离线简历排版工具｜自动排满一页 A4，免注册无水印</title>
+<meta name="description" content="在线一页简历排版工具：写完自动缩放到刚好一页 A4，不用再手动调格式。免注册、无水印、简历数据只存在你自己的浏览器里，不上传服务器。整个工具就是一个 HTML 文件，可存下来离线使用。">
+<meta name="keywords" content="一页简历,简历排版,简历模板,在线简历,一页A4简历,免注册简历工具,简历生成,简历导出PDF">
+<link rel="canonical" href="https://one-page-resume.harold811678717.workers.dev/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6.5' y='2.5' width='19' height='27' rx='3' fill='none' stroke='%23111' stroke-width='2.2'/%3E%3Cpath d='M11 9.5h10M11 14h10M11 18.5h6' stroke='%23111' stroke-width='2'/%3E%3Ccircle cx='22.5' cy='23.5' r='6.4' fill='%23111'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="一页简历 - 单文件离线简历排版工具｜自动排满一页 A4">
+<meta property="og:description" content="写完自动缩放到刚好一页 A4，不用手动调格式。免注册、无水印、数据不出你的浏览器。">
+<meta property="og:image" content="https://one-page-resume.harold811678717.workers.dev/og.png">
+<meta property="og:url" content="https://one-page-resume.harold811678717.workers.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="一页简历 - 单文件离线简历排版工具｜自动排满一页 A4">
+<meta name="twitter:description" content="写完自动缩放到刚好一页 A4，不用手动调格式。免注册、无水印、数据不出你的浏览器。">
+<meta name="twitter:image" content="https://one-page-resume.harold811678717.workers.dev/og.png">
 <style>
   :root{ --f:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif; }
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -24,6 +37,9 @@
   .langswitch button{font-family:var(--f);font-size:12px;font-weight:700;padding:5px 11px;border:0;background:#fff;color:#5a636e;cursor:pointer;}
   .langswitch button.on{background:#16a34a;color:#fff;}          /* 当前语言：绿色 */
   .langhint{font-size:10.5px;color:#8a94a0;white-space:nowrap;line-height:1.2;}  /* 灰色小字提示 */
+  /* 品牌下方一句话：价值主张 + 隐私承诺。访客第一眼要知道"这是什么、我的数据安不安全" */
+  .brandtag{font-size:11px;color:#8a94a0;line-height:1.35;margin-top:3px;max-width:270px;}
+  .brandtag-m{display:none;}
   @media (max-width:1080px){
     .corner{position:static;width:100%;justify-content:center;padding:10px 14px 0;}
     .corner-r{padding-top:6px;}
@@ -146,6 +162,9 @@
     .corner{position:static;width:auto;padding:0;}
     .brand .brandname{font-size:15px;}
     .langhint{display:none;}
+    /* 小屏用短版 tagline，避免折行/截断 */
+    .brandtag{display:none;}
+    .brandtag-m{display:block;font-size:10.5px;max-width:none;}
     /* 3) 黑条更紧凑，字号提示独占一行 */
     .topbar{margin:8px 10px 0;padding:8px 10px;gap:6px;}
     .topbar button{font-size:12px;padding:6px 10px;}
@@ -361,6 +380,8 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
       </svg>
       <span class="brandname" data-i18n="appName">一页简历</span>
     </div>
+    <div class="brandtag" data-i18n="brandTag">自动排满一页 A4 · 免注册 · 不上传 · 无水印</div>
+    <div class="brandtag brandtag-m" data-i18n="brandTagM">免注册 · 不上传 · 无水印</div>
   </div>
   <div class="corner corner-r">
     <div class="langbox">
@@ -382,6 +403,7 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
     <button class="dark" onclick="exportJSON()" data-i18n="btnBackup">备份数据</button>
     <button class="dark" onclick="document.getElementById('importFile').click()" data-i18n="btnRestore">恢复数据</button>
     <button class="dark" onclick="resetSample()" data-i18n="btnSample">恢复示例</button>
+    <button class="dark" onclick="saveOffline()" data-i18n="btnOffline" title="把这个工具本身存成一个 HTML 文件：双击就能用，断网也能用">保存离线版</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
   </div>
 </div>
@@ -886,6 +908,12 @@ var LS_LANG = 'onepage-resume-lang';
 var I18N = {
   zh: {
     appName: '一页简历',
+    pageTitle: '一页简历 - 单文件离线简历排版工具｜自动排满一页 A4，免注册无水印',
+    brandTag: '自动排满一页 A4 · 免注册 · 不上传 · 无水印',
+    brandTagM: '免注册 · 不上传 · 无水印',
+    btnOffline: '保存离线版', dlLabelOffline: '一页简历离线版',
+    offlineOk: '已保存。双击这个 HTML 就能用，断网也能用，可以发给朋友。',
+    offlineFail: '保存失败，可直接按 Ctrl+S 把本页存成 HTML。',
     btnPdf: '导出 PDF', btnHtml: '导出 HTML', btnBackup: '备份数据',
     btnRestore: '恢复数据', btnSample: '恢复示例',
     btnPng: '导出 PNG',
@@ -956,6 +984,12 @@ var I18N = {
   },
   en: {
     appName: 'One Page Resume',
+    pageTitle: 'One Page Resume - Single-file offline resume tool | auto-fits one A4 page, no signup, no watermark',
+    brandTag: 'Auto-fits one A4 page · No signup · Nothing uploaded · No watermark',
+    brandTagM: 'No signup · Nothing uploaded · No watermark',
+    btnOffline: 'Save offline', dlLabelOffline: 'OnePageResume-offline',
+    offlineOk: 'Saved. Double-click the HTML to use it — works offline, and you can send it to a friend.',
+    offlineFail: 'Save failed — you can press Ctrl+S to save this page as HTML.',
     btnPdf: 'Export PDF', btnHtml: 'Export HTML', btnBackup: 'Back up',
     btnRestore: 'Restore', btnSample: 'Load sample',
     btnPng: 'Export PNG',
@@ -1710,7 +1744,8 @@ function syncStaticText(){
   if(qrImg){ qrImg.src = (LANG === 'en') ? QR_INTL : QR_CN; }
   var sp = document.getElementById('splitter');
   if(sp){ sp.title = T('splitterTip'); }
-  document.title = T('appName');
+  /* 用完整标题，不要用 appName —— 写死 appName 会把上面 <title> 里的搜索词覆盖掉 */
+  document.title = T('pageTitle') || T('appName');
   document.documentElement.lang = (LANG === 'en') ? 'en' : 'zh-CN';
   document.querySelectorAll('.langswitch button').forEach(function(b){
     b.classList.toggle('on', b.dataset.lang === LANG);
@@ -1869,6 +1904,27 @@ function exportHTML(){
   autoFit(false);
   download((state.header.name || 'resume') + (LANG === 'en' ? '-onepage.html' : '-一页版.html'),
            buildExportHTML(), 'text/html;charset=utf-8', T('dlLabelHtml'));
+}
+/* 把工具本身存成一个 HTML 文件——这是"单文件离线"这个卖点的落地动作，
+   也是唯一不依赖仓库和域名就能传播的方式：存一份就能发给别人 */
+function saveOffline(){
+  var name = T('dlLabelOffline') + '.html';
+  function save(text){
+    try{
+      download(name, text, 'text/html;charset=utf-8', T('dlLabelOffline'));
+      toast(T('offlineOk'), 9000);
+    }catch(e){ toast(T('offlineFail'), 9000); }
+  }
+  /* 线上：取同源原始源码（干净，与线上版本一致）。
+     本地 file:// 打开时 fetch 会被拦，回退到运行时 DOM —— 脚本和样式都在，双击同样可用 */
+  if(location.protocol === 'http:' || location.protocol === 'https:'){
+    fetch(location.href, {cache:'reload'})
+      .then(function(r){ return r.text(); })
+      .then(save)
+      .catch(function(){ save('<!DOCTYPE html>\n' + document.documentElement.outerHTML); });
+  }else{
+    save('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+  }
 }
 function exportJSON(){
   download(LANG === 'en' ? 'resume-data-backup.json' : '简历数据备份.json',
