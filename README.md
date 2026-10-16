@@ -2,11 +2,11 @@
 
 [English](README.en.md) | **中文**
 
-[![在线试用：左边填写，右边实时渲染](docs/preview.png)](https://forbitliang.github.io/one-page-resume/)
+[![在线试用：左边填写，右边实时渲染](docs/preview.png)](https://one-page-resume.harold811678717.workers.dev/)
 
 一个**单文件、免安装、不联网**的简历排版小工具：左边填内容，右边实时渲染成一页 A4 简历，随时导出 PDF / HTML。
 
-> 在线使用：**https://forbitliang.github.io/one-page-resume/**
+> 在线使用：**https://one-page-resume.harold811678717.workers.dev/**
 > （也可以把 `index.html` 下载下来双击打开，离线一样能用）
 
 **界面支持中文 / 英文切换**（右上角按钮，当前语言显示为绿色），默认跟随浏览器语言；切换语言不会改动你填写的简历内容。按钮下方有灰色小字提示（如中文界面下提示"点击 EN 切换英文"）。
@@ -80,7 +80,7 @@
 
 ## 使用
 
-1. 打开 https://forbitliang.github.io/one-page-resume/
+1. 打开 https://one-page-resume.harold811678717.workers.dev/
 2. 页面里的内容是**内置示例（虚构的"张三 / 某某公司"）**，点「恢复示例」可随时回到它，直接改成你自己的即可
 3. 右边满意后点「导出 PDF」，打印对话框里选「另存为 PDF」、边距「无」
 

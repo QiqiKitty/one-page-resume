@@ -2,11 +2,11 @@
 
 **English** | [中文](README.md)
 
-[![Try it live: edit on the left, live preview on the right](docs/preview.png)](https://forbitliang.github.io/one-page-resume/)
+[![Try it live: edit on the left, live preview on the right](docs/preview.png)](https://one-page-resume.harold811678717.workers.dev/)
 
 A tiny **single-file, install-free, offline-capable** resume builder: type on the left, see a live one-page A4 resume on the right, export to PDF or HTML anytime.
 
-> Live demo: **https://forbitliang.github.io/one-page-resume/**
+> Live demo: **https://one-page-resume.harold811678717.workers.dev/**
 > (You can also download `index.html` and double-click it — it works fully offline.)
 
 ---
@@ -78,7 +78,7 @@ Click the **⛶** button at the top-right of the preview:
 
 ## Usage
 
-1. Open https://forbitliang.github.io/one-page-resume/
+1. Open https://one-page-resume.harold811678717.workers.dev/
 2. The page starts with a **fictional built-in sample** (John Doe / Example Tech Co.). Click "Load sample" to reset it, then replace it with your own content
 3. When the preview looks right, click "Export PDF" → "Save as PDF", margins "None"
 

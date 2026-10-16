@@ -1,0 +1,17 @@
+# 用 wrangler deploy 发布时，下面这些不上传为静态资源。
+# 线上只需要 index.html 和 og.png 两样；其它都是仓库自用的东西。
+
+.git
+.gitignore
+.assetsignore
+wrangler.toml
+
+# 仓库自用的文档与素材
+README.md
+README.en.md
+LICENSE
+docs/
+images/
+example-resume.json
+example-resume-en.json
+example-resume-full.json
