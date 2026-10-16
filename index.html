@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>一页简历 - 单文件离线简历排版工具｜自动排满一页 A4，免注册无水印</title>
-<meta name="description" content="在线一页简历排版工具：写完自动缩放到刚好一页 A4，不用再手动调格式。免注册、无水印、简历数据只存在你自己的浏览器里，不上传服务器。整个工具就是一个 HTML 文件，可存下来离线使用。">
-<meta name="keywords" content="一页简历,简历排版,简历模板,在线简历,一页A4简历,免注册简历工具,简历生成,简历导出PDF">
+<title>一页简历 - 在线简历排版工具｜自动排满一页 A4，免注册 · 不上传 · 无水印</title>
+<meta name="description" content="在线一页简历排版工具：打开就用，写完自动缩放到刚好一页 A4，不用再手动调格式。免注册、无水印，简历数据只保存在你自己的浏览器里，不上传服务器。">
+<meta name="keywords" content="一页简历,简历排版,简历模板,在线简历,一页A4简历,免注册简历工具,简历生成,简历导出PDF,简历不上传,本地运行简历工具">
 <link rel="canonical" href="https://one-page-resume.harold811678717.workers.dev/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6.5' y='2.5' width='19' height='27' rx='3' fill='none' stroke='%23111' stroke-width='2.2'/%3E%3Cpath d='M11 9.5h10M11 14h10M11 18.5h6' stroke='%23111' stroke-width='2'/%3E%3Ccircle cx='22.5' cy='23.5' r='6.4' fill='%23111'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="一页简历 - 单文件离线简历排版工具｜自动排满一页 A4">
+<meta property="og:title" content="一页简历｜打开就用，自动排满一页 A4，数据不上传">
 <meta property="og:description" content="写完自动缩放到刚好一页 A4，不用手动调格式。免注册、无水印、数据不出你的浏览器。">
 <meta property="og:image" content="https://one-page-resume.harold811678717.workers.dev/og.png">
 <meta property="og:url" content="https://one-page-resume.harold811678717.workers.dev/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="一页简历 - 单文件离线简历排版工具｜自动排满一页 A4">
+<meta name="twitter:title" content="一页简历｜打开就用，自动排满一页 A4，数据不上传">
 <meta name="twitter:description" content="写完自动缩放到刚好一页 A4，不用手动调格式。免注册、无水印、数据不出你的浏览器。">
 <meta name="twitter:image" content="https://one-page-resume.harold811678717.workers.dev/og.png">
 <style>
@@ -403,7 +403,7 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
     <button class="dark" onclick="exportJSON()" data-i18n="btnBackup">备份数据</button>
     <button class="dark" onclick="document.getElementById('importFile').click()" data-i18n="btnRestore">恢复数据</button>
     <button class="dark" onclick="resetSample()" data-i18n="btnSample">恢复示例</button>
-    <button class="dark" onclick="saveOffline()" data-i18n="btnOffline" title="把这个工具本身存成一个 HTML 文件：双击就能用，断网也能用">保存离线版</button>
+    <button class="dark" onclick="saveOffline()" data-i18n="btnOffline" title="把这个工具存成一个 HTML 文件带走：以后双击就能直接打开，断网也能用">保存离线版</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
   </div>
 </div>
@@ -908,7 +908,7 @@ var LS_LANG = 'onepage-resume-lang';
 var I18N = {
   zh: {
     appName: '一页简历',
-    pageTitle: '一页简历 - 单文件离线简历排版工具｜自动排满一页 A4，免注册无水印',
+    pageTitle: '一页简历 - 在线简历排版工具｜自动排满一页 A4，免注册 · 不上传 · 无水印',
     brandTag: '自动排满一页 A4 · 免注册 · 不上传 · 无水印',
     brandTagM: '免注册 · 不上传 · 无水印',
     btnOffline: '保存离线版', dlLabelOffline: '一页简历离线版',
@@ -984,7 +984,7 @@ var I18N = {
   },
   en: {
     appName: 'One Page Resume',
-    pageTitle: 'One Page Resume - Single-file offline resume tool | auto-fits one A4 page, no signup, no watermark',
+    pageTitle: 'One Page Resume - Online resume formatter | auto-fits one A4 page, no signup, nothing uploaded, no watermark',
     brandTag: 'Auto-fits one A4 page · No signup · Nothing uploaded · No watermark',
     brandTagM: 'No signup · Nothing uploaded · No watermark',
     btnOffline: 'Save offline', dlLabelOffline: 'OnePageResume-offline',
@@ -1905,7 +1905,8 @@ function exportHTML(){
   download((state.header.name || 'resume') + (LANG === 'en' ? '-onepage.html' : '-一页版.html'),
            buildExportHTML(), 'text/html;charset=utf-8', T('dlLabelHtml'));
 }
-/* 把工具本身存成一个 HTML 文件——这是"单文件离线"这个卖点的落地动作，
+/* 把工具本身存成一个 HTML 文件带走——在线版主打"打开就用、数据不上传"，
+   存下来的这份才额外具备"断网也能用"的能力，
    也是唯一不依赖仓库和域名就能传播的方式：存一份就能发给别人 */
 function saveOffline(){
   var name = T('dlLabelOffline') + '.html';
