@@ -52,6 +52,12 @@
   .coffeebtn .cup{width:36px;height:36px;color:#111;}
   .coffeebtn .coffeetext{font-size:15px;font-weight:700;letter-spacing:.5px;}
   .coffeebtn:hover{border-color:#111;}
+  /* 反馈入口：放在打赏按钮上方，手机上也点得到 */
+  .feedbackbtn{display:flex;align-items:center;gap:6px;font-family:var(--f);text-decoration:none;
+    background:#fff;color:#111;border:1px solid #d5d8de;border-radius:14px;padding:8px 14px;
+    font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12);margin-bottom:10px;}
+  .feedbackbtn:hover{border-color:#111;}
+  .feedbackbtn .mail{width:16px;height:16px;}
   .qrpop{position:absolute;right:0;bottom:calc(100% + 10px);background:#fff;border:1px solid #d5d8de;
     border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:none;text-align:center;}
   .qrpop.show{display:block;}
@@ -464,6 +470,13 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
 </div>
 <!-- 右下角打赏：咖啡图标 + 悬停/点击显示收款码 -->
 <div class="coffee" id="coffee">
+  <a class="feedbackbtn" id="feedbackBtn" href="mailto:81167517@qq.com?subject=%E4%B8%80%E9%A1%B5%E7%AE%80%E5%8E%86%20%E6%84%8F%E8%A7%81%E5%8F%8D%E9%A6%88" target="_blank" rel="noopener">
+    <svg class="mail" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M3 6.5l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <span data-i18n="btnFeedback">意见反馈</span>
+  </a>
   <div class="qrpop" id="qrpop">
     <img id="qrImg" alt="收款码">
     <div class="qrcap" id="qrCap" data-i18n="tipCaption">爱心打赏</div>
@@ -480,7 +493,11 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
 </div>
 <script id="autofitJs">
 function autoFit(manual){
-  var BASE_BODY = (typeof window !== 'undefined' && window.RESUME_BASE) ? window.RESUME_BASE : 8.8;
+  /* BASE_BODY 是 BASES 表的基准字号，必须是固定常量：
+     k = size / BASE_BODY，所以 size 就是真实正文字号（pt）。
+     目标字号（滑块设定的）单独用 TARGET，否则 k 恒等于 1，滑块会完全失效。 */
+  var BASE_BODY = 8.8;
+  var TARGET = (typeof window !== 'undefined' && window.RESUME_BASE) ? window.RESUME_BASE : 8.8;
   var BASES = [
     ['.hero h1', 18.2], ['.hero h1 .job', 14.5], ['.meta', 8.6],
     ['h2.sec', 12.9], ['.org-head .l,.proj-head .l', 10.7],
@@ -495,10 +512,20 @@ function autoFit(manual){
       });
     });
   }
+  /* 量真实内容高度：#sheet 的 CSS 是 height:100%，scrollHeight 会被撑成满页高度，
+     直接用它会永远"装不下"，于是字号被一路缩到下限——内容再短也缩。
+     这里改量最后一个区块的底部（含它的下外边距），才是内容的真实高度。 */
+  function contentH(){
+    var kids = sheet.children, n = kids.length;
+    if(!n){ return 0; }
+    var last = kids[n - 1];
+    var mb = parseFloat(window.getComputedStyle(last).marginBottom) || 0;
+    return last.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top + mb;
+  }
   var page = document.getElementById('page');
   var sheet = document.getElementById('sheet');
   var note = document.getElementById('fitNote');
-  var size = BASE_BODY;
+  var size = TARGET;
   applySize(size);
   /* 页面不可见时（移动端停在「编辑」页）所有尺寸都是 0，无法测量：
      直接返回，避免把字号一路缩到最小；等切到「预览」页或打印前会重新计算。 */
@@ -508,13 +535,15 @@ function autoFit(manual){
   var mmPx = 96 / 25.4;
   var avail = page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 1.5 * mmPx;
   var guard = 0;
-  var MIN_SIZE = 4.0;   /* 自适应能缩到的绝对下限（可调到 4pt） */
-  while(sheet.scrollHeight > avail + 1 && size > MIN_SIZE && guard < 220){
+  /* 自适应能缩到的绝对下限：正文字号 5pt。再小打印出来就读不清了；
+     设成 6pt 会让普通长度的简历也误报「内容太多」，5pt 正好留出余量。 */
+  var MIN_SIZE = 5.0;
+  while(contentH() > avail + 1 && size > MIN_SIZE && guard < 220){
     size -= 0.1; guard++;
     applySize(size);
   }
   if(note){
-    var pct = (size / BASE_BODY * 100).toFixed(0);
+    var pct = (size / TARGET * 100).toFixed(0);
     note.textContent = (typeof window.T === 'function')
       ? window.T('fitNote', { size: size.toFixed(1), pct: pct })
       : ('A4 · ' + size.toFixed(1) + 'pt (' + pct + '%)');
@@ -735,12 +764,13 @@ function migrate(st){
   }
   delete st.header.line1;
   delete st.header.line2;
-  if(!st.settings){ st.settings = { secGap: 2.8, blockGap: 3.4, lineGap: 1.41, indentStep: 0.55, baseFont: 4.5, photoW: 24, style: 'classic' }; }
+  if(!st.settings){ st.settings = { secGap: 2.8, blockGap: 3.4, lineGap: 1.41, indentStep: 0.55, baseFont: 8.8, photoW: 24, style: 'classic' }; }
   if(typeof st.settings.secGap !== 'number'){ st.settings.secGap = 2.8; }
   if(typeof st.settings.blockGap !== 'number'){ st.settings.blockGap = 0; }
   if(typeof st.settings.lineGap !== 'number'){ st.settings.lineGap = 1.41; }
   if(typeof st.settings.indentStep !== 'number'){ st.settings.indentStep = 0.55; }
-  if(typeof st.settings.baseFont !== 'number'){ st.settings.baseFont = 4.5; }
+  /* 老数据的 baseFont 是 4.5（旧语义，滑块越大字越小）；新语义下它表示真实正文字号 pt */
+  if(typeof st.settings.baseFont !== 'number' || st.settings.baseFont < 7){ st.settings.baseFont = 8.8; }
   if(typeof st.settings.photoW !== 'number'){ st.settings.photoW = 24; }
   if(typeof st.settings.style !== 'string'){ st.settings.style = 'classic'; }
   if(!st.sections || !st.sections.length){ return null; }
@@ -771,7 +801,7 @@ function migrate(st){
 var LS_KEY = 'resume-builder-v3';
 var LS_SPLIT = 'resume-builder-split';
 var DEFAULTS = {
-  settings: { secGap: 2.8, blockGap: 3.4, lineGap: 1.41, indentStep: 0.55, baseFont: 4.5, photoW: 24, style: 'classic' },
+  settings: { secGap: 2.8, blockGap: 3.4, lineGap: 1.41, indentStep: 0.55, baseFont: 8.8, photoW: 24, style: 'classic' },
   header: {
     name: '张三', job: '嵌入式软件工程师',
     lines: ['电话：13800000000 | 邮箱：zhangsan@example.com | 工作年限：3 年经验',
@@ -825,7 +855,7 @@ var DEFAULTS = {
 };
 /* ============ 英文示例数据（首次以英文界面打开时使用） ============ */
 var DEFAULTS_EN = {
-  settings: { secGap: 2.8, blockGap: 3.4, lineGap: 1.41, indentStep: 0.55, baseFont: 4.5, photoW: 24, style: 'classic' },
+  settings: { secGap: 2.8, blockGap: 3.4, lineGap: 1.41, indentStep: 0.55, baseFont: 8.8, photoW: 24, style: 'classic' },
   header: {
     name: 'John Doe', job: 'Embedded Software Engineer',
     lines: ['Phone: +1 555 000 0000 | Email: john.doe@example.com | Experience: 3 years',
@@ -926,7 +956,7 @@ var I18N = {
     pngFailedSave: '图片已生成，但浏览器拦下了自动下载。',
     bannerText: '⚠ 当前是在预览窗口里打开的，浏览器会拦截「打印」和「下载」。请直接用浏览器打开 index.html 文件，或点右边按钮：',
     bannerOpen: '在新标签页打开', bannerOk: '知道了',
-    tipLabel: '爱心咖啡', tipCaption: '爱心打赏',
+    tipLabel: '爱心咖啡', tipCaption: '爱心打赏', btnFeedback: '意见反馈',
     langHint: '点击 EN 切换英文',
     tabEdit: '✏️ 编辑', tabView: '👁 预览',
     mHint: '手机屏幕窄，整页会整体缩小显示；可双指放大看细节',
@@ -1002,7 +1032,7 @@ var I18N = {
     pngFailedSave: 'The image was generated, but the browser blocked the automatic download.',
     bannerText: '⚠ This page is open inside a preview frame, where the browser blocks printing and downloads. Open index.html directly in a browser, or use the button:',
     bannerOpen: 'Open in new tab', bannerOk: 'Got it',
-    tipLabel: 'Buy me a coffee', tipCaption: 'Support this project',
+    tipLabel: 'Buy me a coffee', tipCaption: 'Support this project', btnFeedback: 'Feedback',
     langHint: 'Click 中文 to switch to Chinese',
     tabEdit: '✏️ Edit', tabView: '👁 Preview',
     mHint: 'On a narrow screen the whole page is scaled down — pinch to zoom in for details.',
@@ -1107,6 +1137,14 @@ function clearLocal(){
   });
 }
 var state = load() || migrate(cloneSample(LANG));
+/* 字号统一纠正：老数据里的 baseFont 是旧语义（4.5，滑块越大字越小），
+   新语义下它表示真实正文字号 pt，必须落在滑块的 7~12 区间内，
+   否则 range 控件会把值夹到端点、滑块就"坏了"。
+   注意：旧语义下 k 恒为 1，所以 4.5 → 8.8 的迁移对已有简历的视觉**零影响**。 */
+(function(){
+  var bf = state.settings && state.settings.baseFont;
+  if(typeof bf !== 'number' || !isFinite(bf) || bf < 7 || bf > 12){ state.settings.baseFont = 8.8; }
+})();
 var saveTimer = null;
 function save(){
   clearTimeout(saveTimer);
@@ -1143,7 +1181,7 @@ function renderEditor(){
   h += '</div><div class="tplhint">' + T('styleHint') + '</div></div>';
   h += '<div class="card"><h3>' + T('cardLayout') + '</h3>';
   h += '<div class="sliderlabel"><span>' + T('baseFont') + '</span><b id="vBaseFont">' + state.settings.baseFont.toFixed(1) + ' ' + U.pt + '</b></div>';
-  h += '<input class="slider" type="range" min="4" max="20" step="0.1" data-set="baseFont" value="' + state.settings.baseFont + '">';
+  h += '<input class="slider" type="range" min="7" max="12" step="0.1" data-set="baseFont" value="' + state.settings.baseFont + '">';
   h += '<div class="sliderlabel"><span>' + T('secGap') + '</span><b id="vSecGap">' + state.settings.secGap.toFixed(1) + ' ' + U.mm + '</b></div>';
   h += '<input class="slider" type="range" min="0" max="6" step="0.1" data-set="secGap" value="' + state.settings.secGap + '">';
   h += '<div class="sliderlabel"><span>' + T('blkGap') + '</span><b id="vBlkGap">' + state.settings.blockGap.toFixed(1) + ' ' + U.mm + '</b></div>';
@@ -1882,7 +1920,9 @@ function buildExportHTML(){
   var sp = document.getElementById('spacingCss').textContent;
   var js = document.getElementById('autofitJs').textContent;
   return '<!DOCTYPE html>\n<html lang="' + (LANG === 'en' ? 'en' : 'zh-CN') + '">\n<head>\n<meta charset="UTF-8">\n' +
-    '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    /* 成品被转发给 HR、被浏览器打开时，来源可追溯——不影响任何视觉 */
+    '<meta name="generator" content="一页简历 · https://one-page-resume.harold811678717.workers.dev">\n<title>' +
     esc(state.header.name) + ' - ' + esc(state.header.job) + '</title>\n<style>\n' +
     '*{margin:0;padding:0;box-sizing:border-box;}\n' +
     'html{-webkit-print-color-adjust:exact;print-color-adjust:exact;}\n' +
