@@ -26,10 +26,10 @@
     flex-wrap:wrap;flex:0 0 auto;border-radius:0 0 12px 12px;box-shadow:0 4px 16px rgba(0,0,0,.16);
     margin:0 auto 0;width:max-content;max-width:calc(100% - 60px);}
   .topbar .tb-mid{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-width:0;}
-  /* 页面左上角品牌 / 右上角语言开关：浮在黑条下方的浅色背景上，不占用黑条 */
+  /* 页面左上角品牌 / 右上角语言开关：浮在浅色背景上，不占用黑条 */
   .corner{position:fixed;z-index:90;display:flex;align-items:center;}
-  .corner-l{left:20px;top:62px;}
-  .corner-r{right:20px;top:60px;}
+  .corner-l{left:20px;top:22px;}
+  .corner-r{right:20px;top:14px;}
   .brand{display:flex;align-items:center;gap:8px;color:#111;}
   .brand .logo{width:27px;height:27px;color:#111;flex:0 0 auto;}
   .brand .brandname{font-size:16.5px;font-weight:800;letter-spacing:.5px;white-space:nowrap;color:#111;}
@@ -68,7 +68,7 @@
   .topbar button.dark{background:#000;color:#fff;border-color:#555;}
   .topbar .fitbadge{font-size:11.5px;color:#9fb0c0;white-space:nowrap;}
   .app{flex:1;display:flex;min-height:0;}
-  .editor{width:430px;flex:0 0 auto;overflow-y:auto;padding:14px;background:#f4f5f7;}
+  .editor{width:430px;flex:0 0 auto;overflow-y:auto;padding:44px 14px 14px;background:#f4f5f7;}
   .splitter{flex:0 0 7px;cursor:col-resize;background:#d5d8de;position:relative;touch-action:none;}
   .splitter:hover,.splitter.dragging{background:#111;}
   .splitter::after{content:"";position:absolute;top:50%;left:2px;width:3px;height:38px;margin-top:-19px;border-radius:2px;background:#8d939c;}
@@ -389,7 +389,7 @@ ul.tight li.sub2{margin-left:calc(var(--indent-step,0.5em) * 2);}
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
   </div>
 </div>
-<!-- 页面左上角：品牌 / 右上角：语言开关（桌面端浮在黑条下方；移动端并成一行） -->
+<!-- 页面左上角：品牌 / 右上角：语言开关（桌面端浮在视口上；移动端并成一行） -->
 <div class="corners">
   <div class="corner corner-l">
     <div class="brand" title="一页简历 / One Page Resume">
